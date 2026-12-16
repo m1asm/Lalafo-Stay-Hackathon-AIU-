@@ -1,4 +1,5 @@
 let hostKey = "";
+let publicDemo = null;
 let properties = [];
 let MONTHS = [];
 let TODAY_STR, lastDay, defaultArrival, defaultDeparture;
@@ -13,8 +14,8 @@ async function api(path, method = "GET", body) {
   const headers = {"Content-Type": "application/json"};
   if (path.startsWith("/host/")) headers["X-Host-Key"] = hostKey;
   if (path.startsWith("/chats") && currentRole === "host") {
-    if (!hostKey) throw new Error("Войдите в кабинет заново.");
-    headers["X-Host-Key"] = hostKey;
+    if (!publicDemo && !hostKey) throw new Error("Войдите в кабинет заново.");
+    headers["X-Host-Key"] = publicDemo ? "demo" : hostKey;
   } else if (path.startsWith("/chats") || path.endsWith("/bookings")) {
     if (!localStorage.guestToken) {
       const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -48,8 +49,13 @@ function askPassword() {
 }
 
 async function refresh(host = false) {
-  if (host && !hostKey && !await askPassword()) return false;
+  if (host && publicDemo === null) await refresh(false);
+  if (host && !publicDemo && !hostKey && !await askPassword()) return false;
   const data = await api(host ? "/host/properties" : "/properties");
+  if (!host) {
+    publicDemo = data.publicDemo === true;
+    document.getElementById("demoNotice").hidden = !publicDemo;
+  }
   properties = data.properties;
   currentHour=data.currentHour;
   if (TODAY_STR!==data.today) {

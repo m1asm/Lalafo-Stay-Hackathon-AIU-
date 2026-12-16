@@ -28,7 +28,7 @@ async def lifespan(app):
         else:
             load_rentals(db)
         db.commit()
-    if not os.getenv("HOST_KEY"):
+    if not auth.DEMO_MODE and not os.getenv("HOST_KEY"):
         print(f"Пароль хозяина на этот запуск: {auth.HOST_KEY}", flush=True)
     yield
 
@@ -77,7 +77,7 @@ def locked_property(property_id: int, db: Session = Depends(session)):
 @app.get("/api/properties")
 def listings(db: Session = Depends(session)):
     db.execute(text("BEGIN"))
-    return catalog(db)
+    return {**catalog(db), "publicDemo": auth.DEMO_MODE}
 
 
 @app.post("/api/properties/{property_id}/bookings", status_code=201)

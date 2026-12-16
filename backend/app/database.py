@@ -4,8 +4,17 @@ from pathlib import Path
 from sqlalchemy import JSON, Column, Date, ForeignKey, Integer, String, create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, relationship
 
+from .auth import DEMO_MODE
+
 DB_PATH = Path(__file__).resolve().parents[1] / "booking.sqlite3"
-engine = create_engine(os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}"),
+# Never expose an existing private database through the public demo.
+if DEMO_MODE:
+    DB_PATH = DB_PATH.with_name("public-demo.sqlite3")
+    db_url = f"sqlite:///{DB_PATH}"
+else:
+    db_url = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}")
+
+engine = create_engine(db_url,
                        connect_args={"check_same_thread": False, "timeout": 10})
 
 

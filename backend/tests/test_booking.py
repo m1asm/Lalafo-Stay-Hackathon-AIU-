@@ -18,6 +18,7 @@ def client(tmp_path, monkeypatch):
     engine = create_engine(f"sqlite:///{tmp_path}/test.sqlite3")
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(main, "engine", engine)
+    monkeypatch.setattr(main.auth, "DEMO_MODE", False)
     monkeypatch.setattr(main.auth, "HOST_KEY", "test")
     monkeypatch.setenv("HOST_KEY", "test")
     with TestClient(main.app) as api:
@@ -230,3 +231,11 @@ def test_hour_rate_and_race(client):
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(lambda _: client.post(BOOK, json=hourly(21,24) | {"expectedTotal":1800}), range(2)))
     assert sorted(r.status_code for r in results) == [201,409]
+
+def test_public_demo(client, monkeypatch):
+    monkeypatch.setattr(main.auth, "DEMO_MODE", True)
+    assert client.get("/api/properties").json()["publicDemo"] is True
+    assert client.get(HOST).status_code == 200
+    assert client.post(BOOK, headers=GUEST, json=request_data()).status_code == 201
+    assert len(client.get("/api/chats", headers={"X-Host-Key": "demo"}).json()) == 1
+    assert client.get("/api/chats", headers=OTHER).json() == []
