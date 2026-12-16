@@ -1,0 +1,239 @@
+.finder:not(.by-hour) .hour-day,
+.finder.by-hour label:nth-child(2),
+.finder.by-hour label:nth-child(3) {
+  display: none;
+}
+.finder.by-hour .hour-day {
+  border: 1px solid #d8dfec;
+  grid-column: 1/-1;
+}
+#hourMode[aria-pressed="true"],
+.part-day {
+  background: #fff1cf;
+  color: #874611;
+  border-color: #ffcf60;
+}
+#rentMode {
+  margin-bottom: 14px;
+}
+#rentMode button {
+  flex: 1;
+  font-size: 14px;
+  padding: 9px;
+}
+#clockDialog {
+  width: 735px;
+  max-width: 96vw;
+  max-height: 95dvh;
+  margin: auto;
+  border: none;
+  border-radius: 18px;
+  padding: 22px;
+  color: #132344;
+}
+#clockDialog::backdrop {
+  background: #08192d80;
+}
+#clockDialog h2 {
+  font-size: 18px;
+  line-height: 1.4;
+}
+#clockDialog .box-title {
+  flex-wrap: nowrap;
+  margin-bottom: 15px;
+}
+#clockForm:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 24px;
+}
+#clockForm section,
+#clockSuccess:not([hidden]) {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+#clockForm label {
+  display: grid;
+  gap: 5px;
+  color: #55617a;
+  font-size: 13px;
+}
+#clockForm input,
+#clockForm select {
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  background: white;
+  color: #122345;
+  border: 1px solid #d8dfec;
+  border-radius: 9px;
+  padding: 0 10px;
+  font-size: 15px;
+}
+#clockForm section:first-child label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#clockForm #clockDate {
+  width: 155px;
+}
+#dial {
+  --free: #d9f8e5;
+  --picked: #078354;
+  --taken: #ffd9dd;
+  --past: #edf0f4;
+  aspect-ratio: 1;
+  width: min(100%, 330px);
+  position: relative;
+  margin: auto;
+  border-radius: 50%;
+}
+#dial button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 11.2%;
+  height: 11.2%;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  font-weight: 500;
+  color: #026940;
+  padding: 0;
+  touch-action: manipulation;
+}
+#dial button:focus-visible,
+#dial button:not(:disabled):hover {
+  background: #112f44;
+  color: white;
+}
+#dial .taken {
+  color: #ac214a;
+  opacity: 1;
+}
+#dial .past {
+  color: #69748a;
+}
+#dial .picked {
+  color: white;
+}
+.dial-center {
+  position: absolute;
+  inset: 14%;
+  background: white;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.dial-center b {
+  font-size: 21px;
+}
+.dial-center span {
+  color: #078354;
+  font-weight: 500;
+}
+.keyHours {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 12px;
+}
+.keyHours span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  background: #9ce8bb;
+}
+.keyHours span:nth-child(2)::before {
+  background: #ff97a2;
+}
+.keyHours span:last-child::before {
+  background: #078354;
+}
+#clockDialog p,
+.dial-center small {
+  font-size: 13px;
+  color: #667591;
+}
+#clockHint {
+  text-align: center;
+  min-height: 40px;
+}
+#occupiedList {
+  font-weight: 500;
+  background: #f4f6fa;
+  padding: 12px;
+  border-radius: 10px;
+  max-height: 90px;
+  overflow: auto;
+}
+#clockGuests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 100px;
+  overflow: auto;
+}
+#clockGuests:empty {
+  display: none;
+}
+#clockGuests button {
+  max-width: 100%;
+  overflow: hidden;
+}
+#clockSuccess {
+  padding: 12px;
+}
+#clockSubmit {
+  padding: 0 8px;
+}
+@media (max-width: 690px) {
+  #clockDialog {
+    width: 410px;
+    padding: 14px;
+  }
+  #clockForm:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #dial {
+    max-width: 300px;
+  }
+  #clockForm section {
+    gap: 8px;
+  }
+  #clockDialog .box-title {
+    margin-bottom: 8px;
+  }
+  #clockDialog input,
+  #clockDialog select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 690px) {
+  #dial {
+    max-width: min(290px, 32dvh);
+  }
+  #clockHint {
+    min-height: 0;
+    line-height: 16px;
+  }
+  #occupiedList {
+    padding: 7px 10px;
+  }
+  #clockForm label {
+    gap: 2px;
+  }
+  #clockForm #clockSubmit {
+    height: 40px;
+  }
+}

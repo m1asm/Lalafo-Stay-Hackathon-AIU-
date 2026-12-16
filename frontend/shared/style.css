@@ -1,23 +1,23 @@
 :root {
-  --bg-page: #F2F4F7;
-  --bg-card: #FFFFFF;
-  --border: #E5E7EB;
+  --bg-page: #f2f4f7;
+  --bg-card: #ffffff;
+  --border: #e5e7eb;
   --text: #111827;
-  --text-2: #6B7280;
-  --link: #2563EB;
-  --green: #22C55E;
-  --green-hover: #16A34A;
-  --white: #FFFFFF;
-  --ok-bg: #DCFCE7;
-  --ok-text: #15803D;
-  --warn-bg: #FEF3C7;
-  --warn-text: #B45309;
-  --busy-bg: #F3F4F6;
-  --busy-text: #9CA3AF;
-  --manual: #4B5563;
-  --red: #DC2626;
-  --red-bg: #FEE2E2;
-  --photo: #E7E2D9;
+  --text-2: #6b7280;
+  --link: #2563eb;
+  --green: #22c55e;
+  --green-hover: #16a34a;
+  --white: #ffffff;
+  --ok-bg: #dcfce7;
+  --ok-text: #15803d;
+  --warn-bg: #fef3c7;
+  --warn-text: #b45309;
+  --busy-bg: #f3f4f6;
+  --busy-text: #9ca3af;
+  --manual: #4b5563;
+  --red: #dc2626;
+  --red-bg: #fee2e2;
+  --photo: #e7e2d9;
 }
 
 * {
@@ -27,7 +27,13 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   background-color: var(--bg-page);
   color: var(--text);
   font-size: 14px;
@@ -146,7 +152,7 @@ body {
 
 .btn-reset:hover {
   color: var(--text);
-  background: #F9FAFB;
+  background: #f9fafb;
 }
 
 /* ==================== BUTTONS ==================== */
@@ -163,7 +169,9 @@ body {
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
   white-space: nowrap;
 }
 
@@ -189,7 +197,7 @@ body {
 }
 
 .btn-outline:hover {
-  background: #F9FAFB;
+  background: #f9fafb;
 }
 
 .btn-full {
@@ -303,7 +311,7 @@ body {
 }
 
 .btn-back:hover {
-  background: #F9FAFB;
+  background: #f9fafb;
 }
 
 .detail-location {
@@ -358,7 +366,9 @@ body {
   justify-content: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   z-index: 2;
-  transition: transform 0.12s ease, background-color 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    background-color 0.12s ease;
 }
 
 .gallery-arrow:hover {
@@ -366,8 +376,12 @@ body {
   transform: translateY(-50%) scale(1.06);
 }
 
-.gallery-arrow.prev { left: 14px; }
-.gallery-arrow.next { right: 14px; }
+.gallery-arrow.prev {
+  left: 14px;
+}
+.gallery-arrow.next {
+  right: 14px;
+}
 
 .gallery-thumbs {
   display: grid;
@@ -384,7 +398,9 @@ body {
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
-  transition: border-color 0.15s ease, opacity 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    opacity 0.15s ease;
   opacity: 0.78;
 }
 
@@ -478,7 +494,7 @@ body {
 
 .conflict-banner {
   background: var(--warn-bg);
-  border: 1px solid #FDE68A;
+  border: 1px solid #fde68a;
   color: var(--warn-text);
   border-radius: 8px;
   padding: 10px 12px;
@@ -583,8 +599,8 @@ body {
 }
 
 .cal-day.past {
-  background: #F9FAFB;
-  border-color: #F3F4F6;
+  background: #f9fafb;
+  border-color: #f3f4f6;
   color: var(--busy-text);
   cursor: not-allowed;
 }
@@ -610,7 +626,7 @@ body {
 
 .cal-day.preview-night {
   background: var(--ok-bg);
-  border-color: #86EFAC;
+  border-color: #86efac;
   color: var(--ok-text);
 }
 
@@ -647,7 +663,7 @@ body {
 
 /* Price breakdown */
 .price-breakdown {
-  background: #F9FAFB;
+  background: #f9fafb;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
@@ -727,7 +743,7 @@ body {
 
 .field-group.error input {
   border-color: var(--red);
-  background: #FFFBFB;
+  background: #fffbfb;
 }
 
 .field-error {
@@ -772,7 +788,7 @@ body {
 }
 
 .success-summary {
-  background: #F9FAFB;
+  background: #f9fafb;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 14px;
@@ -803,7 +819,6 @@ body {
   .gallery-thumbs {
     grid-template-columns: repeat(3, 1fr);
   }
-
 }
 #hostLogin {
   margin: auto;
@@ -813,7 +828,19 @@ body {
   border-radius: 18px;
   color: inherit;
 }
-#hostLogin::backdrop { background: #0c193866; }
-#hostLogin form { display: grid; gap: 16px; }
-#hostLogin input { padding: 12px; border: 1px solid #cfd6df; border-radius: 8px; }
-#hostLogin form div { display: flex; justify-content: space-between; }
+#hostLogin::backdrop {
+  background: #0c193866;
+}
+#hostLogin form {
+  display: grid;
+  gap: 16px;
+}
+#hostLogin input {
+  padding: 12px;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+}
+#hostLogin form div {
+  display: flex;
+  justify-content: space-between;
+}

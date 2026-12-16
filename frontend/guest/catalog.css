@@ -1,0 +1,432 @@
+:root {
+  --text: #152d2b;
+  --green: #13b561;
+  --green-hover: #089754;
+  --ok-text: #087547;
+  --border: #e0e7e6;
+  --bg-page: #f6f8f8;
+  --text-2: #647573;
+  --ok-bg: #e0f7ea;
+}
+body {
+  font-family: Inter, system-ui, sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #3696df;
+  outline-offset: 2px;
+}
+.header {
+  height: 70px;
+}
+.header-right {
+  gap: 24px;
+}
+.logo {
+  font-size: 31px;
+  letter-spacing: -1.6px;
+}
+.header-subtitle {
+  border-left: 1px solid var(--border);
+  padding-left: 14px;
+  margin-left: 5px;
+  color: var(--text-2);
+}
+.role-btn {
+  padding: 8px 16px;
+  font-weight: 600;
+}
+.role-btn.active {
+  color: var(--ok-text);
+}
+.btn,
+.tool {
+  gap: 8px;
+  border-radius: 11px;
+}
+.btn-green {
+  background: #088851;
+  color: white;
+}
+.btn-green:hover:not(:disabled) {
+  background: #056f43;
+}
+.catalog-intro {
+  margin: 18px 0 24px;
+}
+.catalog-intro h1,
+.pms-head h1 {
+  font-size: clamp(27px, 3vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -1.3px;
+}
+.catalog-intro p {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.finder {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr 1fr auto;
+  padding: 12px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  background: white;
+  box-shadow: 0 5px 16px #132a2908;
+}
+.finder label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 0 20px;
+  border-right: 1px solid var(--border);
+  font-weight: 600;
+  min-width: 0;
+}
+.finder label:last-of-type {
+  border: 0;
+}
+.finder svg {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--ok-text);
+}
+.finder span {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.finder select,
+.finder input,
+.tool select {
+  background: none;
+  border: 0;
+  min-width: 0;
+  max-width: 100%;
+  height: 24px;
+}
+.finder .btn {
+  height: 54px;
+  padding: 0 32px;
+  font-size: 16px;
+}
+.finder .btn svg {
+  color: white;
+}
+.catalog-tools,
+.tool-row,
+.tool,
+.actions,
+.place,
+.pms-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.catalog-tools,
+.pms-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.catalog-tools {
+  margin: 32px 0 18px;
+  scroll-margin: 85px;
+}
+.catalog-tools h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  line-height: 28px;
+}
+#searchDateLabel,
+.features,
+.place,
+.stay-total,
+.deposit {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.tool {
+  border: 1px solid var(--border);
+  padding: 0 14px;
+  height: 40px;
+  background: white;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tool:hover,
+.tool[aria-pressed="true"] {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-color: #aadfc1;
+}
+.stays {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.listing-card {
+  background: white;
+  border-radius: 19px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s;
+}
+.listing-card:hover {
+  box-shadow: 0 6px 20px #203f3a10;
+}
+.stay-photo {
+  aspect-ratio: 1.72;
+  position: relative;
+  background: #dfe9e5;
+}
+.stay-photo button:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  overflow: hidden;
+}
+.stay-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.stay-photo button:hover img {
+  transform: scale(1.035);
+}
+.stay-photo span,
+.save {
+  position: absolute;
+  background: #fffffff5;
+  top: 14px;
+  border: 0;
+  border-radius: 30px;
+}
+.stay-photo span {
+  left: 14px;
+  font-size: 12px;
+  padding: 4px 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.save {
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+.save[aria-pressed="true"] svg {
+  fill: #f43f62;
+  color: #f43f62;
+}
+.stay-info {
+  padding: 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.place {
+  gap: 5px;
+}
+.place svg {
+  width: 15px;
+  flex: none;
+}
+.stay-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.45px;
+  border: 0;
+  background: none;
+  text-align: left;
+  margin: 5px 0;
+}
+.stay-title:hover {
+  color: var(--ok-text);
+}
+.features {
+  margin-bottom: 14px;
+}
+.stay-total {
+  border-top: 1px solid var(--border);
+  width: 100%;
+  padding: 16px 0 4px;
+  margin-top: auto;
+}
+.stay-total strong {
+  font-size: 21px;
+  color: var(--text);
+  letter-spacing: -0.6px;
+}
+.deposit {
+  color: var(--ok-text);
+  margin-bottom: 15px;
+}
+.actions {
+  width: 100%;
+}
+.actions button {
+  height: 42px;
+  padding: 0 14px;
+}
+.card-book-btn {
+  flex: 1;
+  color: var(--ok-text);
+  background: var(--ok-bg);
+}
+.card-book-btn:hover {
+  background: #c5f2d9;
+}
+.actions .chat-link {
+  border-color: var(--border);
+  color: var(--text);
+}
+.booking-card {
+  scroll-margin-top: 84px;
+}
+#jumpToDates {
+  display: none;
+}
+.detail-left,
+.booking-card {
+  min-width: 0;
+}
+@media (max-width: 1000px) {
+  .stays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .finder label {
+    padding: 0 10px;
+    gap: 2px 6px;
+  }
+  .finder .btn {
+    padding: 0 18px;
+  }
+  .finder label svg {
+    display: none;
+  }
+  .finder label {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 960px) {
+  #jumpToDates {
+    display: flex;
+    margin-bottom: 14px;
+  }
+  .booking-card {
+    width: 100%;
+    max-width: 550px;
+    justify-self: center;
+  }
+  .detail-top-bar .breadcrumbs {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .header {
+    height: 60px;
+  }
+  .header-right {
+    gap: 12px;
+  }
+  .role-btn {
+    padding: 7px 10px;
+  }
+  .logo {
+    font-size: 26px;
+  }
+  .main-section {
+    padding: 18px 14px 42px;
+  }
+  .catalog-intro {
+    margin: 4px 0 16px;
+  }
+  .catalog-intro p {
+    font-size: 13px;
+  }
+  .finder {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 0;
+  }
+  .finder label:nth-child(even) {
+    border: 0;
+  }
+  .finder input {
+    width: 100%;
+  }
+  .finder .btn {
+    grid-column: span 2;
+    height: 42px;
+  }
+  .catalog-tools {
+    margin: 20px 0 12px;
+  }
+  .tool-row {
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .tool {
+    font-size: 12px;
+    padding: 0 9px;
+    height: 36px;
+    gap: 5px;
+  }
+  .catalog-tools .tool-row {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding-bottom: 4px;
+  }
+  .tool select {
+    width: 130px;
+  }
+  .booking-card,
+  .calendar-box {
+    padding: 10px;
+  }
+  .calendar-grid {
+    gap: 2px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .booking-card-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cal-day .day-sub {
+    font-size: 9px;
+  }
+  .gallery-main {
+    height: 245px;
+  }
+}
+@media (max-width: 660px) {
+  .stays {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}

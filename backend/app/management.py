@@ -1,20 +1,14 @@
-from typing import Annotated, Literal
-
 from fastapi import HTTPException
-from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 
 from .chat import add_message
-from .database import Booking, Chat, Message, Night, Stay, begin_write
+from .database import begin_write
+from .models import Booking, Chat, Message, Night, Stay
+from .schemas import StayUpdate
 from .service import calendar_bounds, local_now
 
 
-class StayUpdate(BaseModel):
-    action: Literal["confirm", "arrive", "depart", "cancel", "note"]
-    note: str = Field(default="", max_length=1500)
-
-
-def update_stay(db, booking_id, body):
+def update_stay(db, booking_id: int, body: StayUpdate):
     begin_write(db)
     booking = db.get(Booking, booking_id)
     if not booking:
@@ -48,8 +42,7 @@ def update_stay(db, booking_id, body):
         if card:
             card.payment = "confirmed"
         event = "Хозяин подтвердил получение предоплаты."
-    elif (body.action == "arrive" and stay.status == "reserved"
-          and can_arrive):
+    elif body.action == "arrive" and stay.status == "reserved" and can_arrive:
         if booking.prepay and not paid:
             raise HTTPException(409, "Сначала подтвердите получение предоплаты.")
         stay.status = "in_house"
@@ -63,16 +56,3 @@ def update_stay(db, booking_id, body):
         add_message(db, db.get(Chat, card.chat_id), "system", f"Бронь №{booking_id} · {event}")
     db.commit()
     return {"ok": True}
-
-
-class Listing(BaseModel):
-    title: str = Field(min_length=3, max_length=80, pattern=r'^[^<>"\x00-\x1f]+$')
-    location: str = Field(min_length=2, max_length=80, pattern=r'^[^<>"\x00-\x1f]+$')
-    region: Literal["Бишкек", "Иссык-Куль", "Ош", "Манас (Джалал-Абад)", "Токмак", "Кок-Джар", "Аламедин (ГЭС-2)"]
-    coords: tuple[Annotated[float, Field(ge=39, le=44)], Annotated[float, Field(ge=69, le=81)]] | None = None
-    type: Literal["apartment", "cottage"]
-    photo: str = Field(max_length=1500, pattern=r"""^https://[^<>"'\s]+$""")
-    description: str = Field(min_length=5, max_length=2000)
-    weekday: int = Field(ge=1, le=1000000)
-    weekend: int = Field(ge=1, le=1000000)
-    prepay: Literal[0, 10, 20, 30]

@@ -7,14 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="chat.css">
-  <link rel="stylesheet" href="catalog.css">
-  <link rel="stylesheet" href="pms.css">
-  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="shared/style.css">
+  <link rel="stylesheet" href="chat/chat.css">
+  <link rel="stylesheet" href="guest/catalog.css">
+  <link rel="stylesheet" href="host/pms.css">
+  <link rel="stylesheet" href="shared/market.css">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="map.css">
-<link rel="stylesheet" href="hours.css">
+  <link rel="stylesheet" href="guest/map.css">
+  <link rel="stylesheet" href="shared/hours.css">
+  <link rel="stylesheet" href="host/analytics.css">
 </head>
 <body>
   <header class="header">
@@ -353,14 +354,21 @@
     </form>
     <div id="clockSuccess" hidden></div>
   </dialog>
-  <script src="hours.js"></script>
-  <script src="map.js"></script>
-  <script src="api.js"></script>
-  <script src="catalog.js"></script>
-  <script src="analytics.js"></script>
-  <script src="pms.js"></script>
-  <script src="script.js"></script>
-  <script src="market.js"></script>
-  <script src="chat.js"></script>
+  <script src="shared/ui.js"></script>
+  <script src="shared/hours.js"></script>
+  <script src="guest/map.js"></script>
+  <script src="shared/api.js"></script>
+  <script src="guest/catalog.js"></script>
+  <script type="module" src="host/analytics.js"></script>
+  <script src="host/dashboard.js"></script>
+  <script src="host/tables.js"></script>
+  <script src="host/editor.js"></script>
+  <script src="shared/dates.js"></script>
+  <script src="app.js"></script>
+  <script src="guest/detail.js"></script>
+  <script src="guest/calendar.js"></script>
+  <script src="guest/booking.js"></script>
+  <script src="shared/market.js"></script>
+  <script src="chat/chat.js"></script>
 </body>
 </html>

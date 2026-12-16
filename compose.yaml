@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    environment:
+      HOST_LOGIN_REQUIRED: "${HOST_LOGIN_REQUIRED:-0}"
+      HOST_KEY: "${HOST_KEY:-}"
+    volumes:
+      - stay-data:/data
+
+volumes:
+  stay-data:

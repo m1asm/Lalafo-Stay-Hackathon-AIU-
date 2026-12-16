@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
-from backend.app import database, main, service
+from backend.app import database, main, models, service
 
 AUTH = {"X-Host-Key": "test"}
 BOOK = "/api/properties/1/bookings"
@@ -29,9 +29,14 @@ def client(tmp_path, monkeypatch):
 def request_data():
     today, _ = service.calendar_bounds()
     friday = today + timedelta(days=14 + (4 - today.weekday()) % 7)
-    return dict(guestName="Тестовый Гость", phone="+996 555 111 222",
-                checkIn=friday.isoformat(), checkOut=(friday+timedelta(days=3)).isoformat(),
-                expectedTotal=9800, expectedPrepay=10)
+    return {
+        "guestName": "Тестовый Гость",
+        "phone": "+996 555 111 222",
+        "checkIn": friday.isoformat(),
+        "checkOut": (friday + timedelta(days=3)).isoformat(),
+        "expectedTotal": 9800,
+        "expectedPrepay": 10,
+    }
 
 
 def test_privacy_and_reset(client):
@@ -53,25 +58,30 @@ def test_race_and_checkout(client):
     nights = client.get("/api/properties").json()["properties"][0]["busyDates"]
     assert body["checkIn"] in nights and body["checkOut"] not in nights
     url = PROPERTY + "/calendar/" + body["checkIn"]
-    assert client.put(url+"?closed=false", headers=AUTH).status_code == 409
+    assert client.put(url + "?closed=false", headers=AUTH).status_code == 409
     monday = date.fromisoformat(body["checkOut"])
-    body.update(checkIn=monday.isoformat(), checkOut=(monday+timedelta(days=1)).isoformat(),
-                expectedTotal=3000)
+    body.update(
+        checkIn=monday.isoformat(),
+        checkOut=(monday + timedelta(days=1)).isoformat(),
+        expectedTotal=3000,
+    )
     assert client.post(BOOK, json=body).status_code == 201
 
 
 def test_manual_closure(client):
     body = request_data()
     url = PROPERTY + "/calendar/" + body["checkIn"]
-    assert client.put(url+"?closed=true", headers=AUTH).is_success
+    assert client.put(url + "?closed=true", headers=AUTH).is_success
     assert client.post(BOOK, json=body).status_code == 409
-    assert client.put(url+"?closed=false", headers=AUTH).is_success
+    assert client.put(url + "?closed=false", headers=AUTH).is_success
     assert client.post(BOOK, json=body).status_code == 201
 
 
 def test_changed_terms_and_reset(client):
     body = request_data()
-    assert client.patch(PROPERTY, headers=AUTH, json={"prepayPercent": 0, "applyPrice": True}).is_success
+    assert client.patch(
+        PROPERTY, headers=AUTH, json={"prepayPercent": 0, "applyPrice": True}
+    ).is_success
     assert client.post(BOOK, json=body).status_code == 409
     body.update(expectedPrepay=0, expectedTotal=11400)
     assert client.post(BOOK, json=body).status_code == 201
@@ -147,31 +157,47 @@ def test_stay_management_and_privacy(client):
 
 def test_create_property_and_walk_in(client, monkeypatch):
     from backend.app import management
-    body = dict(title="Студия", region="Бишкек", type="apartment", location="Центр",
-                photo="https://example.org/room.jpg", description="Описание студии",
-                weekday=3100, weekend=3500, prepay=0)
+
+    body = {
+        "title": "Студия",
+        "region": "Бишкек",
+        "type": "apartment",
+        "location": "Центр",
+        "photo": "https://example.org/room.jpg",
+        "description": "Описание студии",
+        "weekday": 3100,
+        "weekend": 3500,
+        "prepay": 0,
+    }
     assert client.post(HOST, json=body).status_code == 401
-    assert client.post(HOST, headers=AUTH, json=body | {"title":"<script>"}).status_code == 422
+    assert client.post(HOST, headers=AUTH, json=body | {"title": "<script>"}).status_code == 422
     pid = client.post(HOST, json=body, headers=AUTH).json()["id"]
     prop_url = f"{HOST}/{pid}"
-    assert client.patch(prop_url, headers=AUTH, json={"weekdayPrice":-1}).status_code == 422
-    assert client.patch(prop_url, headers=AUTH, json={"weekdayPrice":3200, "weekendPrice":3200}).is_success
+    assert client.patch(prop_url, headers=AUTH, json={"weekdayPrice": -1}).status_code == 422
+    assert client.patch(
+        prop_url, headers=AUTH, json={"weekdayPrice": 3200, "weekendPrice": 3200}
+    ).is_success
     today, last = service.calendar_bounds()
     tomorrow = today + timedelta(days=1)
-    data = request_data() | dict(checkIn=today.isoformat(), checkOut=tomorrow.isoformat(),
-                                 expectedTotal=3200, expectedPrepay=0)
+    data = request_data() | {
+        "checkIn": today.isoformat(),
+        "checkOut": tomorrow.isoformat(),
+        "expectedTotal": 3200,
+        "expectedPrepay": 0,
+    }
     assert client.post(f"/api/properties/{pid}/bookings", json=data).status_code == 422
-    bid = client.post(prop_url+"/bookings", json=data, headers=AUTH).json()["id"]
+    bid = client.post(prop_url + "/bookings", json=data, headers=AUTH).json()["id"]
     url = f"/api/host/bookings/{bid}"
-    assert client.patch(url, headers=AUTH, json={"action":"arrive"}).is_success
-    assert client.patch(url, headers=AUTH, json={"action":"depart"}).status_code == 409
-    monkeypatch.setattr(management, "calendar_bounds", lambda: (tomorrow,last))
-    assert client.patch(url, headers=AUTH, json={"action":"depart"}).is_success
+    assert client.patch(url, headers=AUTH, json={"action": "arrive"}).is_success
+    assert client.patch(url, headers=AUTH, json={"action": "depart"}).status_code == 409
+    monkeypatch.setattr(management, "calendar_bounds", lambda: (tomorrow, last))
+    assert client.patch(url, headers=AUTH, json={"action": "depart"}).is_success
     assert client.post("/api/host/reset", headers=AUTH).is_success
 
 
 def test_snapshot_no_duplicates_or_overwrites(client):
     from backend.app.imports import load_rentals
+
     items = client.get("/api/properties").json()["properties"]
     imported = [p for p in items if p.get("sourceId")]
     assert len(imported) == len({p["sourceId"] for p in imported}) == 100
@@ -183,16 +209,25 @@ def test_snapshot_no_duplicates_or_overwrites(client):
     with database.Session(database.engine) as db:
         database.begin_write(db)
         assert load_rentals(db) == 0
-        assert db.get(database.Property, first).weekday == 1234
+        assert db.get(models.Property, first).weekday == 1234
         db.commit()
     client.post("/api/host/reset", headers=AUTH)
     assert len(client.get("/api/properties").json()["properties"]) == 110
 
 
 def test_owner_can_place_marker(client):
-    form = dict(title="Студия", region="Ош", type="apartment", location="Центр",
-                photo="https://example.org/room.jpg", description="Описание студии",
-                weekday=3100, weekend=3500, prepay=0, coords=[40.514, 72.816])
+    form = {
+        "title": "Студия",
+        "region": "Ош",
+        "type": "apartment",
+        "location": "Центр",
+        "photo": "https://example.org/room.jpg",
+        "description": "Описание студии",
+        "weekday": 3100,
+        "weekend": 3500,
+        "prepay": 0,
+        "coords": [40.514, 72.816],
+    }
     assert client.post(HOST, headers=AUTH, json=form | {"coords": [0, 0]}).status_code == 422
     created = client.post(HOST, headers=AUTH, json=form).json()["id"]
     row = next(p for p in client.get("/api/properties").json()["properties"] if p["id"] == created)
@@ -201,8 +236,12 @@ def test_owner_can_place_marker(client):
 
 def hourly(start, end):
     data = request_data()
-    return data | dict(checkOut=data["checkIn"], startHour=start, endHour=end,
-                       expectedTotal=400*(end-start))
+    return data | {
+        "checkOut": data["checkIn"],
+        "startHour": start,
+        "endHour": end,
+        "expectedTotal": 400 * (end - start),
+    }
 
 
 def test_hourly_collision_and_cancel(client):
@@ -213,11 +252,19 @@ def test_hourly_collision_and_cancel(client):
     assert client.post(BOOK, json=hourly(12, 15)).status_code == 409
     assert client.post(BOOK, json=request_data()).status_code == 409
     day = b["checkIn"]
-    assert client.put(PROPERTY+f"/calendar/{day}?closed=true", headers=AUTH).status_code == 409
+    assert client.put(PROPERTY + f"/calendar/{day}?closed=true", headers=AUTH).status_code == 409
     assert client.post(BOOK, json=hourly(13, 15)).status_code == 201
-    assert client.get("/api/properties").json()["properties"][0]["busyHours"][day] == [[10,13],[13,15]]
-    assert client.get("/api/chats/"+str(b["chatId"]),headers=GUEST).json()[0]["booking"]["endHour"] == 13
-    assert client.patch("/api/host/bookings/"+str(b["id"]),headers=AUTH,json={"action":"cancel"}).is_success
+    assert client.get("/api/properties").json()["properties"][0]["busyHours"][day] == [
+        [10, 13],
+        [13, 15],
+    ]
+    assert (
+        client.get("/api/chats/" + str(b["chatId"]), headers=GUEST).json()[0]["booking"]["endHour"]
+        == 13
+    )
+    assert client.patch(
+        "/api/host/bookings/" + str(b["id"]), headers=AUTH, json={"action": "cancel"}
+    ).is_success
     assert client.post(BOOK, json=hourly(10, 13)).status_code == 201
     assert client.post("/api/host/reset", headers=AUTH).is_success
     assert client.post(BOOK, json=request_data()).status_code == 201
@@ -226,11 +273,16 @@ def test_hourly_collision_and_cancel(client):
 
 def test_hour_rate_and_race(client):
     assert client.post(BOOK, json=hourly(20, 19)).status_code == 422
-    assert client.patch(PROPERTY, headers=AUTH, json={"hourlyPrice":600}).is_success
+    assert client.patch(PROPERTY, headers=AUTH, json={"hourlyPrice": 600}).is_success
     assert client.post(BOOK, json=hourly(21, 24)).status_code == 409
     with ThreadPoolExecutor(2) as pool:
-        results = list(pool.map(lambda _: client.post(BOOK, json=hourly(21,24) | {"expectedTotal":1800}), range(2)))
-    assert sorted(r.status_code for r in results) == [201,409]
+        results = list(
+            pool.map(
+                lambda _: client.post(BOOK, json=hourly(21, 24) | {"expectedTotal": 1800}), range(2)
+            )
+        )
+    assert sorted(r.status_code for r in results) == [201, 409]
+
 
 def test_public_demo(client, monkeypatch):
     monkeypatch.setattr(main.auth, "DEMO_MODE", True)
@@ -239,3 +291,20 @@ def test_public_demo(client, monkeypatch):
     assert client.post(BOOK, headers=GUEST, json=request_data()).status_code == 201
     assert len(client.get("/api/chats", headers={"X-Host-Key": "demo"}).json()) == 1
     assert client.get("/api/chats", headers=OTHER).json() == []
+
+
+def test_analytics_distinguishes_external_and_reserved_days(client):
+    today, _ = service.calendar_bounds()
+    day = today + timedelta(days=6)
+    with database.Session(database.engine) as db:
+        db.add(models.Night(property_id=11, day=day, kind="external"))
+        db.commit()
+    data = client.get(HOST, headers=AUTH).json()["properties"]
+    assert data[10]["externalDates"] == [day.isoformat()]
+    assert day.isoformat() in data[10]["busyDates"]
+    assert "externalDates" not in client.get("/api/properties").json()["properties"][10]
+    body = request_data()
+    assert client.post(BOOK, json=body).status_code == 201
+    unit = client.get(HOST, headers=AUTH).json()["properties"][0]
+    assert body["checkIn"] in unit["busyDates"]
+    assert body["checkIn"] not in unit["externalDates"]
