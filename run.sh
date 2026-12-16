@@ -8,4 +8,4 @@ if [[ ! -f .venv/.installed || backend/requirements.txt -nt .venv/.installed ]];
   .venv/bin/python -m pip install -r backend/requirements.txt
   touch .venv/.installed
 fi
-exec .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port "${PORT:-8000}"
+exec .venv/bin/python -m uvicorn backend.app.main:app --host 0.0.0.0 --port "${PORT:-8000}"
