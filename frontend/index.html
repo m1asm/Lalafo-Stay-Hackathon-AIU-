@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="market.css">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="map.css">
+<link rel="stylesheet" href="hours.css">
 </head>
 <body>
   <header class="header">
@@ -74,12 +75,14 @@
         </label>
         <label><i data-icon="calendar"></i><span>Заезд</span><input type="date" required id="searchCheckIn"></label>
         <label><span>Выезд</span><input type="date" required id="searchCheckOut"></label>
+        <label class="hour-day">Дата<input id="hourDate" type="date" disabled required></label>
         <button type="button" onclick="el('resetFiltersBtn').click()">Сбросить</button>
       </div>
     </form>
     <div class="catalog-tools">
       <div><h2 id="foundCountText">Загружаем объявления…</h2><span id="searchDateLabel"></span></div>
       <div class="tool-row">
+        <button class="tool" id="hourMode" aria-pressed="false" onclick="searchHours(!hourlySearch)"><i data-icon="clock"></i>По часам</button>
         <button class="tool" id="mapToggle" aria-pressed="false" onclick="toggleMap()"><i data-icon="pin"></i><span>На карте</span></button>
         <button class="tool" id="onlySaved" aria-pressed="false"><i data-icon="heart"></i>Избранное</button>
         <button class="tool" id="noDeposit" aria-pressed="false">Без предоплаты</button>
@@ -165,6 +168,7 @@
             <span>Выбранные даты уже заняты. Календарь обновлён.</span>
           </div>
 
+          <div class="segments" id="rentMode"><button onclick="detailHours(false)">Посуточно</button><button onclick="detailHours(true)">По часам</button></div>
           <div class="calendar-box">
             <div class="calendar-header">
               <button type="button" class="cal-nav" id="guestPrevMonthBtn" aria-label="Предыдущий месяц">‹</button>
@@ -317,10 +321,36 @@
       <label>Телефон<input id="contact" type="tel" required maxlength="24" placeholder="+996 XXX XXX XXX"></label>
       <div id="chatPrice"></div>
       <small>Предоплату и остаток вы передаёте хозяину напрямую. Условия обсудите в переписке.</small>
+      <button type="button" class="btn btn-outline" onclick="el('chatReserve').close();hourDialog(activeChat.propertyId,arrival.value)">Выбрать часы на циферблате</button>
       <button id="reserveNow" class="btn btn-green">Оформить бронь</button>
     </form>
   </dialog>
   <script src="vendor/leaflet/leaflet.js"></script>
+  <dialog id="clockDialog" aria-labelledby="clockTitle">
+    <div class="box-title"><h2 id="clockTitle"></h2><button class="close-x" aria-label="Закрыть" onclick="el('clockDialog').close()">×</button></div>
+    <form id="clockForm" onsubmit="submitClock(event)">
+      <section>
+        <label>Дата аренды<input id="clockDate" type="date" required onchange="resetClock()"></label>
+        <div id="dial"></div>
+        <div class="keyHours"><span>Свободно</span><span>Занято</span><span>Выбрано</span></div>
+        <p id="clockHint"></p>
+      </section>
+      <section>
+        <b id="occupiedList"></b>
+        <div id="clockGuests"></div>
+        <div class="fields">
+          <label>С<select id="clockStart" required onchange="resetOrChoose(this.value)"></select></label>
+          <label>До<select id="clockEnd" required onchange="untilHour=+this.value;choosingEnd=false;paintClock()"></select></label>
+        </div>
+        <label>Имя гостя<input id="clockName" minlength="2" maxlength="80" autocomplete="name" required></label>
+        <label>Телефон<input id="clockPhone" placeholder="+996 XXX XXX XXX" type="tel" autocomplete="tel" maxlength="24" required></label>
+        <p id="clockPay"></p>
+        <button class="btn btn-green" id="clockSubmit">Выберите время</button>
+      </section>
+    </form>
+    <div id="clockSuccess" hidden></div>
+  </dialog>
+  <script src="hours.js"></script>
   <script src="map.js"></script>
   <script src="api.js"></script>
   <script src="catalog.js"></script>

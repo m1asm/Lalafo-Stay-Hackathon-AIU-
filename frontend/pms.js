@@ -3,7 +3,7 @@ const initialPms = {tab:"overview",unit:0,days:14,start:null,money:false,search:
 const pms = {...initialPms};
 const selectedUnits = () => properties.filter(p => !pms.unit || p.id === pms.unit);
 const byId = id => properties.find(p => p.id === id);
-const allStays = units => units.flatMap(p => p.bookings.map(b => ({...b,unit:p}))).sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
+const allStays = units => units.flatMap(p => p.bookings.map(b => ({...b,unit:p}))).sort((a,b)=>a.checkIn.localeCompare(b.checkIn) || a.startHour-b.startHour);
 const stayById = id => allStays(properties).find(b=>b.id === id);
 const statuses = {waiting:"Ждём предоплату",reported:"Проверить перевод",confirmed:"Подтверждена",
   in_house:"Проживает",completed:"Завершена",cancelled:"Отменена"};
@@ -77,7 +77,7 @@ function stayTable(rows,title,overview=false) {
     <tbody>${rows.map(b=>`<tr class="clickable" onclick="stayDetails(${b.id})">
       <td><button class="name" title="Открыть бронь">${escapeHTML(b.guestName)}</button><small>№${b.id} · ${b.phone}</small></td>
       <td>${b.unit.tabName}</td>
-      <td>${formatRangeHuman(b.checkIn,b.checkOut)}<small>${nightsLabel(b.nights)}</small></td>
+      <td>${bookingWhen(b)}<small>${durationText(b)}</small></td>
       <td><b>${formatKGS(b.total)}</b></td><td>${pill(b)}</td><td>${icon("arrow")}</td>
     </tr>`).join("")}</tbody></table></div>`:'<p class="quiet">Нет броней по выбранным условиям.</p>'}
   </article>`;
@@ -98,6 +98,11 @@ function calendarRow(p,days) {
   let html="";
   for (let i=0;i<days.length;i++) {
     const day=days[i];
+    const used=occupiedHours(p,day);
+    if(used) {
+      html+=`<td><button class="block part-day" onclick="hourDialog(${p.id},'${day}')">${used} ч зан.</button></td>`;
+      continue;
+    }
     const b=p.bookings.find(b=>b.status!=="cancelled" && b.checkIn<=day && day<b.checkOut);
     if (b) {
       const span=Math.min(days.length-i,diffDays(day,b.checkOut));
@@ -156,6 +161,7 @@ function dayActions(id, day) {
   const p=byId(id), closed=p.manualClosedDates.includes(day);
   editPanel(formatShortDate(day),`
     <h3>${p.tabName}</h3>
+    <button class="btn btn-outline" onclick="el('editor').close();hourDialog(${id},'${day}')">Часы занятости · ${formatKGS(p.hourlyPrice)} / ч</button>
     ${closed?"<p>Ночь закрыта вручную.</p>":`<p>${formatKGS(getNightRate(p,day))} за ночь</p>
       <button class="btn btn-green" onclick="newStay(${id},'${day}')">＋ Новая бронь</button>`}
     <button class="btn btn-outline" ${day===TODAY_STR?"disabled":""} onclick="savePms('properties/${id}/calendar/${day}?closed=${!closed}','PUT',undefined,'Календарь обновлён')">
@@ -171,6 +177,7 @@ function editRate(id) {
         <label>Вс – чт, KGS<input id="baseRate" type="number" min="1" max="1000000" value="${p.weekdayPrice}" required></label>
         <label>Пт – сб, KGS<input id="peakRate" type="number" min="1" max="1000000" value="${p.weekendPrice}" required></label>
       </div>
+      <label>Цена за час, KGS<input id="hourRate" type="number" min="1" max="1000000" value="${p.hourlyPrice}" required></label>
       <label>Предоплата<select id="prepay">${[0,10,20,30].map(v=>`<option ${v===p.prepayPercent?"selected":""} value="${v}">${v}%</option>`).join("")}</select></label>
       <div class="note">
         <b>Подсказка из демо · ${formatKGS(p.suggestedPrice)}</b><p>${p.priceHint}</p>
@@ -184,7 +191,7 @@ function editRate(id) {
   };
   el("rateForm").onsubmit=e=>{
     e.preventDefault();
-    savePms("properties/"+id,"PATCH",{weekdayPrice:+el("baseRate").value,weekendPrice:+el("peakRate").value,
+    savePms("properties/"+id,"PATCH",{hourlyPrice:+el("hourRate").value,weekdayPrice:+el("baseRate").value,weekendPrice:+el("peakRate").value,
       prepayPercent:+el("prepay").value},"Тарифы сохранены");
   };
 }
@@ -196,6 +203,7 @@ function newStay(unit=pms.unit||properties[0].id, day=pms.start<TODAY_STR?TODAY_
       <label>Заезд<input id="newStart" type="date" min="${TODAY_STR}" max="${addDays(lastDay,-1)}" value="${day}" required></label>
       <label>Выезд<input id="newEnd" type="date" value="${addDays(day,1)}" max="${lastDay}" required></label>
     </div>
+    <button type="button" class="btn btn-outline" onclick="el('editor').close();hourDialog(+el('newUnit').value,el('newStart').value)">Выбрать часы</button>
     <label>Имя гостя<input id="newName" required minlength="2" maxlength="80"></label>
     <label>Телефон<input id="newPhone" type="tel" required placeholder="+996 XXX XXX XXX" maxlength="24"></label>
     <div id="manualPrice" class="note"></div>
@@ -222,7 +230,7 @@ function updateManualPrice() {
     if (end.value<end.min) end.value=end.min;
   }
   const valid=start.validity.valid && end.validity.valid;
-  const blocked=[...p.busyDates,...p.manualClosedDates].find(d=>d>=start.value && d<end.value);
+  const blocked=[...p.busyDates,...p.manualClosedDates,...Object.keys(p.busyHours)].find(d=>d>=start.value && d<end.value);
   el("manualSubmit").disabled=!valid || !!blocked;
   if (!valid || blocked) {
     el("manualPrice").textContent=blocked?"Занято "+formatShortDate(blocked)+". Измените даты.":"Проверьте даты";
@@ -240,14 +248,14 @@ function stayDetails(id) {
     <div class="box-title"><h3>${escapeHTML(b.guestName)}</h3>${pill(b)}</div>
     <a href="tel:${b.phone.replaceAll(" ","")}">${b.phone}</a>
     <div class="note">
-      <b>${b.unit.tabName}</b><p>${formatRangeHuman(b.checkIn,b.checkOut)} · ${nightsLabel(b.nights)}</p>
+      <b>${b.unit.tabName}</b><p>${bookingWhen(b)} · ${durationText(b)}</p>
       <p>Итого <b>${formatKGS(b.total)}</b></p>
       <p>Предоплата ${formatKGS(b.prepayAmount)} · остаток ${formatKGS(b.total-b.prepayAmount)}</p>
     </div>
     ${b.chatId?`<button class="btn btn-outline" onclick="el('editor').close();openChat(${b.chatId})">${icon("chat")} Открыть чат</button>`:""}
     ${reserved && !paid ? action("confirm","Подтвердить предоплату"):""}
-    ${reserved && paid && b.checkIn<=TODAY_STR && TODAY_STR<b.checkOut ? action("arrive","Отметить заезд"):""}
-    ${b.status==="in_house" && b.checkOut<=TODAY_STR ? action("depart","Отметить выезд"):""}
+    ${reserved && paid && (b.startHour==null?b.checkIn<=TODAY_STR && TODAY_STR<b.checkOut:b.checkIn===TODAY_STR && currentHour>=b.startHour && currentHour<b.endHour) ? action("arrive","Отметить заезд"):""}
+    ${b.status==="in_house" && (b.checkOut<TODAY_STR || b.checkOut===TODAY_STR && currentHour>=(b.endHour||0)) ? action("depart","Отметить выезд"):""}
     <label>Заметка хозяина<textarea id="privateNote" maxlength="1500" rows="3" placeholder="Время прибытия, пожелания…"></textarea></label>
     ${action("note","Сохранить заметку","btn-outline")}
     ${reserved ? action("cancel","Отменить бронь","danger"):""}`);

@@ -1,7 +1,7 @@
 // One shared set of filters drives the cards, map markers and price previews.
 const located = p => Number.isFinite(p.lat) && Number.isFinite(p.lng);
 const point = p => [p.lat,p.lng];
-const mapPrice = p => calculateStayCost(p,selectedCheckIn,selectedCheckOut).total;
+const mapPrice = p => hourlySearch ? p.hourlyPrice : calculateStayCost(p,selectedCheckIn,selectedCheckOut).total;
 let catalogMap, detailMap, markers, mapItems=[], mapSignature="", picker;
 function createMap(id) {
   const map = L.map(id,{scrollWheelZoom:false, maxZoom:17, minZoom:5,
@@ -64,6 +64,7 @@ function fitResults() {
 }
 
 function syncMap(filtered) {
+  el("mapPanel").querySelector("small").textContent=(hourlySearch?"Цена за час. ":"Цены за выбранные даты. ")+"Число в зелёном круге — количество вариантов. Метки приблизительные.";
   const showing=pressed("mapToggle");
   const wrap=el("resultsLayout");
   wrap.classList.toggle("mapped",showing);

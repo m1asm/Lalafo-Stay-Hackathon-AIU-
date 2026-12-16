@@ -39,11 +39,16 @@ function initDateSelects() {
 }
 
 function updateSearchDateLabel() {
+  if (hourlySearch) {
+    el("searchDateLabel").textContent=formatShortDate(el("hourDate").value||TODAY_STR)+" · цена за час";
+    return;
+  }
   el("searchDateLabel").textContent = formatRangeHuman(selectedCheckIn, selectedCheckOut)
     + " · " + nightsLabel(diffDays(selectedCheckIn, selectedCheckOut));
 }
 
 function applySearch() {
+  if(hourlySearch) { if(el("hourDate").validity.valid) renderCatalog(); return; }
   if (!startField.validity.valid) return;
   endField.min = addDays(startField.value,1);
   if (endField.value <= startField.value) endField.value = endField.min;
@@ -75,7 +80,7 @@ document.querySelector("#resetFiltersBtn").onclick = () => {
   selectedCheckIn = defaultArrival;
   selectedCheckOut = defaultDeparture;
   initDateSelects();
-  renderCatalog();
+  searchHours(false);
 };
 function favorite(id) {
   if (saved.has(id)) saved.delete(id);
@@ -117,9 +122,9 @@ function renderCatalog() {
     words.every(word => normalized([p.title,p.locationText,p.tabName,p.region,p.categoryLabel,p.description,...p.tags,...p.amenities].join(" ")).includes(word)) &&
     (location === "all" || p.region === location || p.city === location) && (type === "all" || p.type === type)
     && (!pressed("onlySaved") || saved.has(p.id)) && (!pressed("noDeposit") || p.prepayPercent === 0)
-    && isRangeFree(p, selectedCheckIn, selectedCheckOut));
+    && (hourlySearch ? hoursLeft(p,el("hourDate").value)>0 : isRangeFree(p, selectedCheckIn, selectedCheckOut)));
   const nights = diffDays(selectedCheckIn,selectedCheckOut);
-  const price = p => calculateStayCost(p,selectedCheckIn,selectedCheckOut).total;
+  const price = mapPrice;
   const order = el("sortOrder").value;
   if (order) filtered.sort((a,b) => (price(a)-price(b)) * (order === "desc" ? -1 : 1));
   results=filtered;
@@ -143,10 +148,10 @@ function renderCatalog() {
         <div class="place">${icon("pin")}${p.locationText}</div>
         <button class="stay-title" onclick="openPropertyDetail(${p.id})">${p.tabName}</button>
         <div class="features">${p.tags.join(" · ")}</div>
-        <div class="stay-total"><strong>${formatKGS(price(p))}</strong> за ${nightsLabel(nights)}</div>
-        <div class="deposit">${p.prepayPercent ? "Предоплата " + formatKGS(Math.round(price(p)*p.prepayPercent/100)) : "Без предоплаты"}</div>
+        <div class="stay-total"><strong>${formatKGS(price(p))}</strong> за ${hourlySearch?"час":nightsLabel(nights)}</div>
+        <div class="deposit">${hourlySearch?hoursLeft(p,el("hourDate").value)+" ч свободно":p.prepayPercent ? "Предоплата " + formatKGS(Math.round(price(p)*p.prepayPercent/100)) : "Без предоплаты"}</div>
         <div class="actions">
-          <button class="btn card-book-btn" onclick="openPropertyDetail(${p.id})">Выбрать даты ${icon("arrow")}</button>
+          <button class="btn card-book-btn" onclick="${hourlySearch?"hourDialog("+p.id+",el('hourDate').value)":"openPropertyDetail("+p.id+")"}">${hourlySearch?"Выбрать часы":"Выбрать даты"} ${icon("arrow")}</button>
           <button class="btn btn-outline chat-link" aria-label="Написать хозяину" onclick="writeHost(${p.id})">${icon("chat")} Чат</button>
         </div>
         <button class="show-pin" ${located(p) ? "" : "hidden"} onclick="focusProperty(${p.id})">Показать на карте</button>

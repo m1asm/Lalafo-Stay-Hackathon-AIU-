@@ -6,7 +6,7 @@ from sqlalchemy import delete, select
 
 from .chat import add_message
 from .database import Booking, Chat, Message, Night, Stay, begin_write
-from .service import calendar_bounds
+from .service import calendar_bounds, local_now
 
 
 class StayUpdate(BaseModel):
@@ -27,10 +27,18 @@ def update_stay(db, booking_id, body):
     paid = stay.deposit_received or (card and card.payment == "confirmed")
     today, _ = calendar_bounds()
     event = None
+    can_arrive = booking.arrival <= today < booking.departure
+    can_depart = today >= booking.departure
+    if slot := booking.slot:
+        hour = local_now().hour
+        can_arrive = booking.arrival == today and slot.start <= hour < slot.end
+        can_depart = today > booking.arrival or (today == booking.arrival and hour >= slot.end)
     if body.action == "note":
         stay.note = body.note.strip()
     elif stay.status == "reserved" and body.action == "cancel":
         stay.status = "cancelled"
+        if slot:
+            slot.cancelled = 1
         db.execute(delete(Night).where(Night.booking_id == booking_id))
         if card:
             card.payment = "cancelled"
@@ -41,12 +49,12 @@ def update_stay(db, booking_id, body):
             card.payment = "confirmed"
         event = "Хозяин подтвердил получение предоплаты."
     elif (body.action == "arrive" and stay.status == "reserved"
-          and booking.arrival <= today < booking.departure):
+          and can_arrive):
         if booking.prepay and not paid:
             raise HTTPException(409, "Сначала подтвердите получение предоплаты.")
         stay.status = "in_house"
         event = "Заезд отмечен."
-    elif body.action == "depart" and stay.status == "in_house" and today >= booking.departure:
+    elif body.action == "depart" and stay.status == "in_house" and can_depart:
         stay.status = "completed"
         event = "Выезд отмечен."
     else:

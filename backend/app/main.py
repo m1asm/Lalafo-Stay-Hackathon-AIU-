@@ -12,10 +12,10 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from . import auth, chat
-from .database import Base, Night, Property, begin_write, engine, session
+from .database import Base, Booking, Night, Property, begin_write, engine, session
 from .imports import load_rentals
 from .management import Listing, StayUpdate, update_stay
-from .service import calendar_bounds, catalog, reserve, seed, serialize_booking
+from .service import active_slots, calendar_bounds, catalog, reserve, seed, serialize_booking
 
 
 @asynccontextmanager
@@ -45,6 +45,8 @@ class Reservation(BaseModel):
     phone: str = Field(max_length=24)
     checkIn: date
     checkOut: date
+    startHour: int | None = Field(None, ge=0, le=23, strict=True)
+    endHour: int | None = Field(None, ge=1, le=24, strict=True)
     expectedTotal: int
     expectedPrepay: int
 
@@ -59,6 +61,7 @@ class Reservation(BaseModel):
 
 class Settings(BaseModel):
     prepayPercent: Literal[0, 10, 20, 30] | None = None
+    hourlyPrice: int | None = Field(None, ge=1, le=1000000)
     applyPrice: bool = False
     weekdayPrice: int | None = Field(None, ge=1, le=1000000)
     weekendPrice: int | None = Field(None, ge=1, le=1000000)
@@ -120,6 +123,8 @@ def settings(body: Settings, prop=Depends(locked_property), db: Session = Depend
         prop.applied = False
     if body.weekendPrice is not None:
         prop.weekend = body.weekendPrice
+    if body.hourlyPrice is not None:
+        prop.description_data = dict(prop.description_data, hourlyPrice=body.hourlyPrice)
     if body.applyPrice:
         prop.weekday = prop.description_data["suggestedPrice"]
         prop.weekend = max(prop.weekend, prop.weekday)
@@ -133,6 +138,8 @@ def calendar(day: date, closed: bool, prop=Depends(locked_property), db: Session
     today, last = calendar_bounds()
     if not today < day < last:
         raise HTTPException(422, "Дата вне календаря.")
+    if closed and db.scalar(active_slots().where(Booking.property_id == prop.id, Booking.arrival == day)):
+        raise HTTPException(409, "В этот день есть почасовые брони.")
     night = db.get(Night, (prop.id, day))
     if night and night.kind != "manual":
         raise HTTPException(409, "Эта ночь уже занята гостем.")

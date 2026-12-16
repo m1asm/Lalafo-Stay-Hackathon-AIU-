@@ -196,3 +196,37 @@ def test_owner_can_place_marker(client):
     created = client.post(HOST, headers=AUTH, json=form).json()["id"]
     row = next(p for p in client.get("/api/properties").json()["properties"] if p["id"] == created)
     assert [row["lat"], row["lng"]] == form["coords"]
+
+
+def hourly(start, end):
+    data = request_data()
+    return data | dict(checkOut=data["checkIn"], startHour=start, endHour=end,
+                       expectedTotal=400*(end-start))
+
+
+def test_hourly_collision_and_cancel(client):
+    response = client.post(BOOK, headers=GUEST, json=hourly(10, 13))
+    assert response.status_code == 201
+    b = response.json()
+    assert b["total"] == 1200 and b["prepayAmount"] == 120
+    assert client.post(BOOK, json=hourly(12, 15)).status_code == 409
+    assert client.post(BOOK, json=request_data()).status_code == 409
+    day = b["checkIn"]
+    assert client.put(PROPERTY+f"/calendar/{day}?closed=true", headers=AUTH).status_code == 409
+    assert client.post(BOOK, json=hourly(13, 15)).status_code == 201
+    assert client.get("/api/properties").json()["properties"][0]["busyHours"][day] == [[10,13],[13,15]]
+    assert client.get("/api/chats/"+str(b["chatId"]),headers=GUEST).json()[0]["booking"]["endHour"] == 13
+    assert client.patch("/api/host/bookings/"+str(b["id"]),headers=AUTH,json={"action":"cancel"}).is_success
+    assert client.post(BOOK, json=hourly(10, 13)).status_code == 201
+    assert client.post("/api/host/reset", headers=AUTH).is_success
+    assert client.post(BOOK, json=request_data()).status_code == 201
+    assert client.post(BOOK, json=hourly(9, 10)).status_code == 409
+
+
+def test_hour_rate_and_race(client):
+    assert client.post(BOOK, json=hourly(20, 19)).status_code == 422
+    assert client.patch(PROPERTY, headers=AUTH, json={"hourlyPrice":600}).is_success
+    assert client.post(BOOK, json=hourly(21, 24)).status_code == 409
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: client.post(BOOK, json=hourly(21,24) | {"expectedTotal":1800}), range(2)))
+    assert sorted(r.status_code for r in results) == [201,409]

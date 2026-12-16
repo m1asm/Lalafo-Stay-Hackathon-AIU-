@@ -51,7 +51,7 @@ function getNightRate(prop, dateStr) {
 }
 
 function isDateOccupied(prop, dateStr) {
-  return dateStr <= TODAY_STR || dateStr >= lastDay || prop.busyDates.includes(dateStr) || prop.manualClosedDates.includes(dateStr);
+  return occupiedHours(prop,dateStr)>0 || dateStr <= TODAY_STR || dateStr >= lastDay || prop.busyDates.includes(dateStr) || prop.manualClosedDates.includes(dateStr);
 }
 
 function isRangeFree(prop, checkInStr, checkOutStr) {
@@ -143,6 +143,7 @@ document.getElementById("resetDataBtn").addEventListener("click", async () => {
 
 // ==================== GUEST DETAIL & SMART BOOKING ====================
 function openPropertyDetail(id) {
+  hourlyDetail=hourlySearch;
   catalogScroll = window.scrollY;
   activePropertyId = id;
   activePhotoIndex = 0;
@@ -152,7 +153,7 @@ function openPropertyDetail(id) {
   showConflictBanner = false;
 
   const prop = properties.find(p => p.id === id);
-  if (!isRangeFree(prop, selectedCheckIn, selectedCheckOut)) {
+  if (!hourlyDetail && !isRangeFree(prop, selectedCheckIn, selectedCheckOut)) {
     let cur = addDays(TODAY_STR, 1);
     while (cur <= addDays(lastDay, -2)) {
       if (isRangeFree(prop, cur, addDays(cur, 2))) {
@@ -164,7 +165,7 @@ function openPropertyDetail(id) {
     }
   }
 
-  guestMonthIdx = monthIndex(selectedCheckIn);
+  guestMonthIdx = monthIndex(hourlyDetail?el("hourDate").value:selectedCheckIn);
 
   document.getElementById("bookingFormState").classList.remove("hidden");
   document.getElementById("bookingSuccessState").classList.add("hidden");
@@ -272,6 +273,9 @@ function renderGuestCalendarAndPrice(prop) {
   document.getElementById("guestPrevMonthBtn").disabled = guestMonthIdx === 0;
   document.getElementById("guestNextMonthBtn").disabled = guestMonthIdx === MONTHS.length - 1;
 
+  el("rentMode").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",hourlyDetail===Boolean(i)));
+  el("smartBookingForm").classList.toggle("hidden",hourlyDetail);
+  el("priceBreakdownBox").classList.toggle("hidden",hourlyDetail);
   const free = isRangeFree(prop, selectedCheckIn, selectedCheckOut);
   document.getElementById("bookSubmitBtn").disabled = !free;
   if (showConflictBanner || !free) {
@@ -302,7 +306,13 @@ function renderGuestCalendarAndPrice(prop) {
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = toISO(mObj.year, mObj.month, d);
     const isPast = dateStr <= TODAY_STR;
-    const isBusy = dateStr === lastDay || prop.busyDates.includes(dateStr) || prop.manualClosedDates.includes(dateStr);
+    if (hourlyDetail) {
+      const left=hoursLeft(prop,dateStr);
+      const past=dateStr<TODAY_STR || dateStr>=lastDay;
+      html+=`<button type="button" class="cal-day ${past?"past":!left?"busy":occupiedHours(prop,dateStr)?"part-day":"free"}" ${past?"disabled":""} onclick="hourDialog(${prop.id},'${dateStr}')"><span class="day-num">${d}</span><span class="day-sub">${past?"":left?left+" ч":"занято"}</span></button>`;
+      continue;
+    }
+    const isBusy = occupiedHours(prop,dateStr)>0 || dateStr === lastDay || prop.busyDates.includes(dateStr) || prop.manualClosedDates.includes(dateStr);
     const isSelectedNight = !isBusy && dateStr >= selectedCheckIn && dateStr < selectedCheckOut;
     const isCheckoutDay = dateStr === selectedCheckOut;
     const rate = getNightRate(prop, dateStr).toLocaleString("ru-RU");
@@ -355,6 +365,13 @@ function renderGuestCalendarAndPrice(prop) {
   }
 
   grid.innerHTML = html;
+  if(hourlyDetail) {
+    conflictBanner.classList.add("hidden");
+    badge.className="status-pill ok";
+    badge.textContent=formatKGS(prop.hourlyPrice)+" / ч";
+    el("checkoutHint").textContent="Под датой — свободные часы. Выберите день, чтобы открыть циферблат.";
+    return;
+  }
 
   const nights = diffDays(selectedCheckIn, selectedCheckOut);
   const nightWord = nights === 1 ? "ночь" : nights < 5 ? "ночи" : "ночей";

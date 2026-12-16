@@ -1,13 +1,13 @@
-// Суммы относятся к дате заезда. Загрузка считается по каждой ночи отдельно.
+// Суммы относятся к дате заезда. Загрузка считается по каждой часы отдельно.
 function report(units, start, length) {
   const days = Array.from({length}, (_, i) => addDays(start, i)).filter(day => day < lastDay);
   const excluded = b => b.status === "cancelled";
   const arrivals = units.flatMap(p => p.bookings).filter(b => !excluded(b) && days.includes(b.checkIn));
   const byDay = days.map(day => {
-    const occupied = units.filter(p => p.busyDates.includes(day)).length;
-    const closed = units.filter(p => p.manualClosedDates.includes(day)).length;
+    const occupied = units.reduce((n,p)=>n+(p.busyDates.includes(day)?24:occupiedHours(p,day)),0);
+    const closed = 24*units.filter(p => p.manualClosedDates.includes(day)).length;
     const stays = arrivals.filter(b => b.checkIn === day);
-    return {day, occupied, closed, available:units.length - occupied - closed,
+    return {day, occupied, closed, available:24*units.length - occupied - closed,
       total:stays.reduce((sum,b) => sum+b.total,0)};
   });
   const sum = key => byDay.reduce((acc,rv) => acc+rv[key],0);
@@ -21,7 +21,7 @@ function report(units, start, length) {
 function stats(r) {
   const cards = [
     ["register","Брони",r.arrivals.length,"По дате заезда"],
-    ["chart","Загрузка",r.load,`${r.occupied} из ${r.available+r.occupied} доступных ночей`],
+    ["chart","Загрузка",r.load,`${r.occupied} из ${r.available+r.occupied} доступных часов`],
     ["wallet","Сумма броней",formatKGS(r.total),"По дате заезда"],
     ["clock","К предоплате",formatKGS(r.due),"Без подтверждения"]
   ];
@@ -33,13 +33,13 @@ function plot(r) {
   const total = r.occupied+r.closed+r.available;
   const slices = [["Занято",r.occupied,"#0a9961"],["Закрыто",r.closed,"#f8b654"],["Свободно",r.available,"#e1ede9"]];
   const stop = 100*r.occupied/total, stop2 = 100*(r.occupied+r.closed)/total;
-  const max = pms.money ? Math.max(1,...r.byDay.map(d=>d.total)) : selectedUnits().length;
+  const max = pms.money ? Math.max(1,...r.byDay.map(d=>d.total)) : 24*selectedUnits().length;
   const label = v => pms.money ? formatKGS(v) : String(v);
   const ticks = [...new Set([max,Math.round(max/2),0])];
   return `<div class="plots">
     <article class="box">
-      <div class="box-title"><h2>${pms.money ? "Сумма по заездам" : "Занято по дням"}</h2>
-      <div class="segments"><button aria-pressed="${!pms.money}" onclick="changePms({money:false})">Объекты</button>
+      <div class="box-title"><h2>${pms.money ? "Сумма по заездам" : "Занято часов по дням"}</h2>
+      <div class="segments"><button aria-pressed="${!pms.money}" onclick="changePms({money:false})">Часы</button>
       <button aria-pressed="${pms.money}" onclick="changePms({money:true})">Сумма</button></div></div>
       <div class="graph" style="--axis:${pms.money ? 90 : 28}px">
         ${ticks.map(v=>`<div class="tick" style="bottom:${100*v/max}%"><span>${label(v)}</span></div>`).join("")}
@@ -52,7 +52,7 @@ function plot(r) {
       </div>
       <small>${r.byDay.length===1 ? formatShortDate(r.byDay[0].day) : formatRangeHuman(r.byDay[0].day, r.byDay.at(-1).day)} · ${pms.money ? "Полная стоимость броней" : "Включая внешнюю занятость"}</small>
     </article>
-    <article class="box"><h2>Ночи по объектам</h2>
+    <article class="box"><h2>Часы по объектам</h2>
       <div class="ring" style="background:conic-gradient(#0a9961 ${stop}%,#f8b654 ${stop}% ${stop2}%,#e1ede9 ${stop2}%)">
         <div><strong>${total}</strong><small>всего</small></div>
       </div>
@@ -68,12 +68,12 @@ function breakdown(units,r) {
     <div class="scroll"><table><thead><tr><th>Объект</th><th>Загрузка</th><th>Заезды</th><th>Сумма броней</th><th>Предоплата получена</th><th>Ожидается</th></tr></thead><tbody>
     ${rows.map(d=>`<tr><td>${d.p.tabName}</td><td>${d.load}</td><td>${d.arrivals.length}</td><td>${formatKGS(d.total)}</td><td>${formatKGS(d.received)}</td><td>${formatKGS(d.due)}</td></tr>`).join("")}
     <tr class="totals"><td>Итого</td><td>${r.load}</td><td>${r.arrivals.length}</td><td>${formatKGS(r.total)}</td><td>${formatKGS(r.received)}</td><td>${formatKGS(r.due)}</td></tr></tbody></table></div>
-    <small>Загрузка учитывает брони в ожидании предоплаты и внешние блокировки. Закрытые вручную ночи исключены. Суммы относятся к дате заезда, без отмен. Предоплату подтверждает хозяин.</small>
+    <small>Загрузка учитывает брони в ожидании предоплаты и внешние блокировки. Закрытые вручную часы исключены. Суммы относятся к дате заезда, без отмен. Предоплату подтверждает хозяин.</small>
   </article>`;
 }
 
 function exportReport() {
-  const lines = [["Объект","Загрузка","Занято ночей","Закрыто ночей","Заезды","Сумма броней KGS","Получено предоплат KGS","Ожидается KGS"]];
+  const lines = [["Объект","Загрузка","Занято часов","Закрыто часов","Заезды","Сумма броней KGS","Получено предоплат KGS","Ожидается KGS"]];
   for (const p of selectedUnits()) {
     const r = report([p], pms.start, pms.days);
     lines.push([p.tabName,r.load,r.occupied,r.closed,r.arrivals.length,r.total,r.received,r.due]);

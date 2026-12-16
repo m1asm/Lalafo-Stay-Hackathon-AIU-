@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from sqlalchemy import JSON, Column, Date, ForeignKey, Integer, String, create_engine, event, text
-from sqlalchemy.orm import DeclarativeBase, Session
+from sqlalchemy.orm import DeclarativeBase, Session, relationship
 
 DB_PATH = Path(__file__).resolve().parents[1] / "booking.sqlite3"
 engine = create_engine(os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}"),
@@ -28,7 +28,16 @@ class Property(Base):
     applied = Column(Integer, nullable=False, default=0)
 
 
+class HourSlot(Base):
+    __tablename__ = "hour_slots"
+    booking_id = Column(ForeignKey("bookings.id"), primary_key=True)
+    start = Column(Integer, nullable=False)
+    end = Column(Integer, nullable=False)
+    cancelled = Column(Integer, default=0, nullable=False)
+
+
 class Booking(Base):
+    slot = relationship(HourSlot, uselist=False, lazy="joined")
     __tablename__ = "bookings"
     id = Column(Integer, primary_key=True)
     property_id = Column(ForeignKey("properties.id"), nullable=False)

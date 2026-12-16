@@ -51,6 +51,12 @@ async function refresh(host = false) {
   if (host && !hostKey && !await askPassword()) return false;
   const data = await api(host ? "/host/properties" : "/properties");
   properties = data.properties;
+  currentHour=data.currentHour;
+  if (TODAY_STR!==data.today) {
+    el("hourDate").min=data.today;
+    el("hourDate").max=addDays(data.lastDay,-1);
+    el("hourDate").value=data.currentHour===23?addDays(data.today,1):data.today;
+  }
   if (TODAY_STR !== data.today) {
     TODAY_STR = data.today;
     lastDay = data.lastDay;

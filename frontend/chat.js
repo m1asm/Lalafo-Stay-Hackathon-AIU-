@@ -132,7 +132,7 @@ function bookingCard(m, chatId) {
       if (el("successPayment")) el("successPayment").textContent = "";
       el("bookingSuccessState").querySelector(".success-sub").textContent = "Хозяин отменил бронь.";
     }
-    return `<article class="stay-card"><strong>Бронь №${b.id} отменена</strong>${formatRangeHuman(b.checkIn,b.checkOut)}</article>`;
+    return `<article class="stay-card"><strong>Бронь №${b.id} отменена</strong>${bookingWhen(b)}</article>`;
   }
   const confirmed = m.payment === "confirmed";
   const host = currentRole === "host";
@@ -150,7 +150,7 @@ function bookingCard(m, chatId) {
   const action = !confirmed && (host || m.payment === "waiting");
   return `<article class="stay-card">
     <small>Бронь №${b.id} · ${escapeHTML(b.guestName)}</small>
-    <strong>${formatRangeHuman(b.checkIn, b.checkOut)} · ${formatKGS(b.total)}</strong>
+    <strong>${bookingWhen(b)} · ${formatKGS(b.total)}</strong>
     <span>Предоплата ${formatKGS(b.prepayAmount)} · при заезде ${formatKGS(b.total - b.prepayAmount)}</span>
     <span class="status-pill ${confirmed ? "ok" : "warn"}">${status}</span>
     ${action ? `<button class="btn btn-outline chat-link" onclick="markPayment(${chatId},${b.id})">
@@ -210,6 +210,7 @@ async function markPayment(chatId, bookingId) {
 const arrival = el("arrival"), departure = el("departure");
 async function showBooking() {
   const t = activeChat;
+  if (currentView==="detail"?hourlyDetail:hourlySearch) return hourDialog(t.propertyId,el("hourDate").value);
   await refresh();
   if (t !== activeChat) return;
   const p = listing(t);
@@ -284,5 +285,5 @@ async function openAd(id) {
   else editRate(id);
 }
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape" && messenger.open && !el("chatReserve").open && !document.querySelector(":popover-open")) closeChat();
+  if(event.key==="Escape" && !el("clockDialog").open && messenger.open && !el("chatReserve").open && !document.querySelector(":popover-open")) closeChat();
 });
