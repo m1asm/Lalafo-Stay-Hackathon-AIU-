@@ -1,0 +1,430 @@
+[
+  {
+    "id": 1,
+    "tabName": "Студия «Сканди-Лофт»",
+    "categoryLabel": "Квартиры посуточно",
+    "type": "apartment",
+    "region": "Бишкек",
+    "locationText": "Бишкек, р-н Филармонии",
+    "title": "Светлая студия «Сканди-Лофт», р-н Филармонии, новый ЖК",
+    "tags": [
+      "Студия",
+      "Дизайнерский ремонт",
+      "Wi-Fi"
+    ],
+    "amenities": [
+      "Студия",
+      "Новый ЖК",
+      "Смарт-ТВ",
+      "Обеденная зона",
+      "Wi-Fi",
+      "Кондиционер",
+      "Постельное бельё"
+    ],
+    "description": "Современная светлая студия в скандинавском стиле с панорамным окном, зоной отдыха, оборудованной кухней и дизайнерским освещением рядом с Филармонией.",
+    "weekdayPrice": 3000,
+    "weekendPrice": 3400,
+    "suggestedPrice": 3800,
+    "priceHint": "Высокий спрос на студии в центре Бишкека на ближайшие выходные.",
+    "priceApplied": false,
+    "prepayPercent": 10,
+    "photos": [
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1564540583246-934409427776?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17"
+    ],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 2,
+    "tabName": "Евродвушка Золотой кв.",
+    "categoryLabel": "Квартиры посуточно",
+    "type": "apartment",
+    "region": "Бишкек",
+    "locationText": "Бишкек, Золотой квадрат",
+    "title": "Евродвушка с кухней-гостиной, Золотой квадрат",
+    "tags": [
+      "2 комнаты",
+      "Кухня-гостиная",
+      "Кондиционер"
+    ],
+    "amenities": [
+      "2 комнаты",
+      "Встроенная кухня",
+      "Отдельная спальня",
+      "Обеденный стол на 4 персоны",
+      "Духовой шкаф",
+      "Wi-Fi"
+    ],
+    "description": "Светлые апартаменты с просторной гостиной, современной кухней, отдельной спальней и тёплой вечерней подсветкой в самом сердце Золотого квадрата.",
+    "weekdayPrice": 3800,
+    "weekendPrice": 4300,
+    "suggestedPrice": 4600,
+    "priceHint": "Загрузка в Золотом квадрате выросла до 88% в предновогодний период.",
+    "priceApplied": false,
+    "prepayPercent": 10,
+    "photos": [
+      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1600607688920-69a3f1f3f61a?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-14",
+      "2026-12-15"
+    ],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 3,
+    "tabName": "Апартаменты «Уют» Кок-Жар",
+    "categoryLabel": "Квартиры посуточно",
+    "type": "apartment",
+    "region": "Бишкек",
+    "locationText": "Бишкек, Кок-Жар мкр",
+    "title": "Апартаменты «Уют» с тёплым освещением, мкр Кок-Жар",
+    "tags": [
+      "2 комнаты",
+      "Тёплый интерьер",
+      "Парковка"
+    ],
+    "amenities": [
+      "2 комнаты",
+      "Большой диван",
+      "Смарт-ТВ",
+      "Обеденная зона",
+      "Wi-Fi",
+      "Охраняемая парковка"
+    ],
+    "description": "Элегантная квартира с продуманным многоуровневым освещением, мягкой зоной отдыха, обеденным столом и видом на горы в микрорайоне Кок-Жар.",
+    "weekdayPrice": 3500,
+    "weekendPrice": 4000,
+    "suggestedPrice": 4400,
+    "priceHint": "Спрос на просторные квартиры в южных микрорайонах вырос на 22%.",
+    "priceApplied": false,
+    "prepayPercent": 10,
+    "photos": [
+      "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 4,
+    "tabName": "Квартира «Монохром» 10 мкр",
+    "categoryLabel": "Квартиры посуточно",
+    "type": "apartment",
+    "region": "Бишкек",
+    "locationText": "Бишкек, 10 мкр",
+    "title": "Классическая квартира «Монохром», 10 мкр, тихий двор",
+    "tags": [
+      "1 комната",
+      "Двуспальная кровать",
+      "Тихий двор"
+    ],
+    "amenities": [
+      "1 комната",
+      "Двуспальная кровать King-size",
+      "Оборудованная кухня",
+      "Шкаф-купе",
+      "Wi-Fi",
+      "Постельное бельё"
+    ],
+    "description": "Уютная однокомнатная квартира с широкой двуспальной кроватью, светлой кухней и современной ванной комнатой в тихом зелёном дворе 10 микрорайона.",
+    "weekdayPrice": 2500,
+    "weekendPrice": 3000,
+    "suggestedPrice": 3200,
+    "priceHint": "Средняя цена аналогичных 1-комнатных квартир в 10 мкр выше на 18%.",
+    "priceApplied": false,
+    "prepayPercent": 0,
+    "photos": [
+      "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1564540583246-934409427776?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-14"
+    ],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 5,
+    "tabName": "Семейные мкр Асанбай",
+    "categoryLabel": "Квартиры посуточно",
+    "type": "apartment",
+    "region": "Бишкек",
+    "locationText": "Бишкек, Асанбай мкр",
+    "title": "Просторные семейные апартаменты, мкр Асанбай",
+    "tags": [
+      "3 комнаты",
+      "Большая кухня",
+      "Рядом с парком"
+    ],
+    "amenities": [
+      "3 комнаты",
+      "Кухня-столовая",
+      "Мягкая зона отдыха",
+      "Балкон",
+      "Смарт-ТВ",
+      "Wi-Fi"
+    ],
+    "description": "Просторная квартира в спокойной тёплой гамме с большой кухней-столовой и светлой гостиной рядом с парком Асанбай и набережной.",
+    "weekdayPrice": 4500,
+    "weekendPrice": 5200,
+    "suggestedPrice": 5600,
+    "priceHint": "Семейные апартаменты в Асанбае пользуются повышенным спросом на праздники.",
+    "priceApplied": false,
+    "prepayPercent": 20,
+    "photos": [
+      "https://images.unsplash.com/photo-1600607688920-69a3f1f3f61a?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-14",
+      "2026-12-15"
+    ],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 6,
+    "tabName": "Кухня-студия «Модерн»",
+    "categoryLabel": "Квартиры посуточно",
+    "type": "apartment",
+    "region": "Бишкек",
+    "locationText": "Бишкек, Центр / ул. Горького",
+    "title": "Кухня-студия «Модерн» с панорамным видом, Центр",
+    "tags": [
+      "Студия",
+      "Вся техника",
+      "Wi-Fi"
+    ],
+    "amenities": [
+      "Студия",
+      "Варочная панель",
+      "Кофемашина",
+      "Холодильник",
+      "Обеденная зона",
+      "Wi-Fi"
+    ],
+    "description": "Компактная функциональная студия с современной мебелью, полностью укомплектованной кухней и удобным рабочим местом в центре города.",
+    "weekdayPrice": 2800,
+    "weekendPrice": 3200,
+    "suggestedPrice": 3500,
+    "priceHint": "Спрос на компактные студии с полной кухней вырос на 20%.",
+    "priceApplied": false,
+    "prepayPercent": 10,
+    "photos": [
+      "https://images.unsplash.com/photo-1560448204-603b3fc33ddc?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 7,
+    "tabName": "Коттедж «Семейный» Бостери",
+    "categoryLabel": "Коттеджи и гостевые дома",
+    "type": "cottage",
+    "region": "Иссык-Куль",
+    "locationText": "Иссык-Куль, Бостери",
+    "title": "Уютный коттедж «Семейный» с садом, Бостери",
+    "tags": [
+      "Коттедж",
+      "Зелёный двор",
+      "Парковка"
+    ],
+    "amenities": [
+      "Отдельный вход",
+      "2 спальни",
+      "Гостиная",
+      "Зелёный двор",
+      "Мангальная зона",
+      "Парковка"
+    ],
+    "description": "Уютный гостевой коттедж в Бостери с ухоженной зелёной территорией, светлой гостиной и просторной спальней для семейного отдыха.",
+    "weekdayPrice": 3200,
+    "weekendPrice": 3500,
+    "suggestedPrice": 4000,
+    "priceHint": "В Бостери осталось мало свободных семейных коттеджей на праздничные даты.",
+    "priceApplied": false,
+    "prepayPercent": 20,
+    "photos": [
+      "https://images.unsplash.com/photo-1581260466152-d2c0303e54f5?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-14",
+      "2026-12-15"
+    ],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 8,
+    "tabName": "Коттедж «Делюкс» Чолпон-Ата",
+    "categoryLabel": "Коттеджи и гостевые дома",
+    "type": "cottage",
+    "region": "Иссык-Куль",
+    "locationText": "Иссык-Куль, Чолпон-Ата",
+    "title": "Номер «Делюкс» с кроватью King-size, Чолпон-Ата",
+    "tags": [
+      "Делюкс",
+      "King-size",
+      "5 минут до пляжа"
+    ],
+    "amenities": [
+      "Кровать King-size",
+      "Собственная ванная",
+      "Смарт-ТВ",
+      "Чайная станция",
+      "Халаты и полотенца",
+      "Парковка"
+    ],
+    "description": "Просторный гостиничный номер класса делюкс в Чолпон-Ате с большой двуспальной кроватью, мягкой зоной отдыха и современной ванной комнатой.",
+    "weekdayPrice": 3500,
+    "weekendPrice": 3500,
+    "suggestedPrice": 4400,
+    "priceHint": "Пиковый сезон на Иссык-Куле. Загрузка соседних объектов в вашем сегменте достигла 92%.",
+    "priceApplied": false,
+    "prepayPercent": 20,
+    "photos": [
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1564540583246-934409427776?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-28",
+      "2026-12-29"
+    ],
+    "manualClosedDates": [
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "bookings": [
+      {
+        "id": 101,
+        "guestName": "Айбек Садыков",
+        "shortName": "Айбек С.",
+        "phone": "+996 701 234 567",
+        "checkIn": "2026-12-24",
+        "checkOut": "2026-12-27",
+        "nights": 3,
+        "total": 10500,
+        "prepayPercent": 20
+      },
+      {
+        "id": 102,
+        "guestName": "Нурсултан Т.",
+        "shortName": "Нурсултан Т.",
+        "phone": "+996 555 889 911",
+        "checkIn": "2026-12-28",
+        "checkOut": "2026-12-30",
+        "nights": 2,
+        "total": 7000,
+        "prepayPercent": 20
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "tabName": "Загородный дом Каракол",
+    "categoryLabel": "Коттеджи и гостевые дома",
+    "type": "cottage",
+    "region": "Иссык-Куль",
+    "locationText": "Иссык-Куль, Каракол",
+    "title": "Загородный дом с деревянной террасой, Каракол",
+    "tags": [
+      "Терраса",
+      "4–6 гостей",
+      "Рядом с базой"
+    ],
+    "amenities": [
+      "Деревянная терраса",
+      "Гостиная с диваном",
+      "Оборудованная кухня",
+      "Тёплый пол",
+      "Сушилка для снаряжения",
+      "Парковка"
+    ],
+    "description": "Тёплый загородный дом в Караколе с просторной деревянной террасой, светлой гостиной и полной кухней — отлично подходит для компании после катания на лыжах.",
+    "weekdayPrice": 4200,
+    "weekendPrice": 4800,
+    "suggestedPrice": 5400,
+    "priceHint": "Разгар горнолыжного сезона в Караколе — загрузка загородных домов 95%.",
+    "priceApplied": false,
+    "prepayPercent": 30,
+    "photos": [
+      "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-25",
+      "2026-12-26"
+    ],
+    "manualClosedDates": [],
+    "bookings": []
+  },
+  {
+    "id": 10,
+    "tabName": "Гостевой номер Тамга",
+    "categoryLabel": "Коттеджи и гостевые дома",
+    "type": "cottage",
+    "region": "Иссык-Куль",
+    "locationText": "Иссык-Куль, Тамга",
+    "title": "Светлый гостевой номер с садом, Тамга",
+    "tags": [
+      "Южный берег",
+      "Тишина и горы",
+      "Wi-Fi"
+    ],
+    "amenities": [
+      "Двуспальная кровать",
+      "Собственный санузел",
+      "Отопление",
+      "Рабочий столик",
+      "Wi-Fi",
+      "Парковка"
+    ],
+    "description": "Светлый современный номер на южном берегу Иссык-Куля в селе Тамга с панорамным остеклением, удобной кроватью и тихой территорией.",
+    "weekdayPrice": 2700,
+    "weekendPrice": 3100,
+    "suggestedPrice": 3500,
+    "priceHint": "Рост бронирований на южном берегу в выходные дни на 24%.",
+    "priceApplied": false,
+    "prepayPercent": 10,
+    "photos": [
+      "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1564540583246-934409427776?auto=format&fit=crop&w=1200&q=85"
+    ],
+    "busyDates": [],
+    "manualClosedDates": [],
+    "bookings": []
+  }
+]

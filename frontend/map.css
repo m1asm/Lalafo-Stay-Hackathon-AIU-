@@ -1,0 +1,57 @@
+#mapToggle { background:#098854; color:#fff; border-color:#098854 }
+#mapToggle:hover { background:#06784a }
+#mapPanel,.catalog-tools,#locationBox { scroll-margin-top:78px }
+.mapped { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:20px; align-items:start }
+.mapped .stays { grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px }
+#mapPanel { border-radius:16px; border:1px solid #dce5e8; position:sticky; top:76px; padding:12px; background:white; grid-column:2; grid-row:1 }
+#mapPanel[hidden],#sourceInfo[hidden],#locationBox[hidden],#locateLink[hidden],.show-pin[hidden] { display:none }
+#mapPanel header { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px }
+#mapPanel header button,#locateLink,.show-pin { font:inherit; background:transparent; border:none; color:#05814b; font-weight:500 }
+#mapPanel small,#accuracy,.map-caption { display:block; font-size:13px; color:#66758d; margin:9px 0 0 }
+#rentalMap,#detailMap,#pinPicker { border-radius:12px; z-index:0; background:#e9f0ed }
+#rentalMap { height:clamp(330px,calc(100dvh - 210px),800px) }
+#detailMap { height:300px; margin-top:12px }
+#pinPicker { height:220px }
+.tile-failed::after { content:"Подложка недоступна. Проверьте интернет."; position:absolute; bottom:24px; left:8px; z-index:500; background:white; padding:4px }
+.rate-marker span { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); white-space:nowrap; font:600 13px Ubuntu,sans-serif; padding:7px 10px; border-radius:18px; background:white; color:#12352e; box-shadow:0 2px 8px #182a3455; border:1px solid #91bdad }
+.rate-marker .group-rate { min-width:34px; text-align:center; background:#078453; color:white; border:2px solid white }
+.rate-marker:hover span,.rate-marker:focus span { color:white; background:#ff2462 }
+.pin-list { width:225px; max-height:205px; overflow:auto }
+.geo-preview { display:flex; align-items:center; width:100%; color:#142745; padding:7px 0; background:white; border:0; text-align:left; gap:10px; font:14px Ubuntu,sans-serif }
+.geo-preview img { width:62px; height:62px; object-fit:cover; border-radius:8px; flex:none }
+.geo-preview span { display:grid; gap:4px }
+.geo-preview small { color:#708295 }
+.geo-preview strong,.show-pin,#osmLink,#originalLink { color:#098651 }
+.leaflet-popup-content { margin:15px 20px 12px 12px }
+#sourceInfo { background:#eff9f4; padding:12px 14px; border-radius:12px; margin:10px 0; font-size:14px; line-height:1.5 }
+#sourceInfo a { display:block; font-weight:500 }
+#locationBox { margin-top:20px }
+#mapAddress { margin-top:6px }
+#osmLink { display:inline-block; margin:8px 0 15px }
+#locateLink { margin-left:8px }
+.show-pin { display:none }
+.mapped .show-pin { display:block; font-size:13px; padding-top:12px }
+#listingsContainer .stay-photo img[hidden] { display:none }
+.mapped .actions .btn { padding:0 10px; font-size:13px }
+.mapped .actions svg { display:none }
+#locationFilter { max-width:200px }
+#mapIntro { color:#657493; font-size:14px; margin:-7px 0 16px }
+#mapIntro:empty { display:none }
+#detailLocation { flex-wrap:wrap }
+#pinValue { width:100% }
+@media (min-width:901px) and (max-width:1190px) { .mapped .stays { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:900px) {
+ .mapped { display:flex; flex-direction:column; gap:14px; align-items:stretch }
+ #mapPanel { position:static; padding:9px }
+ #rentalMap { height:clamp(280px,46dvh,420px) }
+ #detailMap { height:250px }
+ #mapPanel small { font-size:12px }
+ .mapped .actions .btn { padding:0 5px; font-size:12px }
+ .mapped .stays { gap:10px }
+}
+
+#detailThumbs { display:flex; overflow:auto }
+#detailThumbs .thumb-item { flex:0 0 min(23%,140px) }
+#mapPanel { top:calc(var(--bar) + 12px) }
+#rentalMap { height:clamp(320px,calc(100dvh - 220px),790px) }
+@media(max-width:900px) { #rentalMap { height:clamp(280px,46dvh,420px) } }

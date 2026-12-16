@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lalafo — Посуточная аренда</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="catalog.css">
+  <link rel="stylesheet" href="pms.css">
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="#" class="logo" id="logoLink" aria-label="lalafo">
+          <svg viewBox="0 0 104 36" width="96" height="36" aria-hidden="true">
+            <g fill="none" stroke="#20c74d" stroke-width="3.8">
+              <path d="M4 5v20q0 6 5 6M34 5v20q0 6 5 6M65 32V10q0-7 7-7M61 12h11M27 11v17M57 11v17"/>
+              <circle cx="19" cy="19" r="7.5"/><circle cx="49" cy="19" r="7.5"/><circle cx="83" cy="19" r="7.5"/>
+            </g>
+            <path fill="#ff3261" d="M87 7q9-9 15 1l-1 6-6-1z"/><circle cx="97" cy="8" r="1.6" fill="white"/>
+          </svg>
+        </a>
+        <button id="menuToggle" aria-label="Меню" popovertarget="siteMenu"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="2"><path d="M2 3h20M2 11h20M2 19h20"/></svg></button>
+        <button class="business" onclick="openSection('overview')">Для бизнеса</button>
+        <nav popover id="siteMenu">
+          <button onclick="backHome()">Посуточная аренда</button>
+          <button onclick="openSection('overview')">Кабинет хозяина</button>
+          <button onclick="openSection('calendar')">Календарь</button>
+          <button onclick="openSection('chart')">Аналитика</button>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button title="Избранное" aria-label="Избранное" onclick="backHome(true)"><i data-icon="heart"></i></button>
+        <button id="openInbox" aria-label="Сообщения" onclick="messenger.open ? closeChat() : openChat()" title="Сообщения">
+          <svg width="23" height="20" viewBox="0 0 24 22" fill="currentColor"><path d="M1 3h22L12 11zM1 6l11 8L23 6v13H1z"/></svg><b hidden id="chatAlert"></b>
+        </button>
+        <button id="profile" popovertarget="profileMenu"><i class="avatar"></i><span id="roleTitle">Гость</span>⌄</button>
+        <nav popover id="profileMenu">
+          <button data-role="guest" onclick="backHome()">Гость</button>
+          <button data-role="host" onclick="openSection('overview')">Хозяин · PMS</button>
+        </nav>
+        <button id="publish" aria-label="Разместить объявление" onclick="newListing()"><span>Разместить объявление</span></button>
+      </div>
+    </div>
+  </header>
+  <!-- ==================== GUEST: CATALOG VIEW ==================== -->
+  <main id="guestCatalogView" class="container main-section">
+    <form id="searchBar">
+      <div class="search-band">
+        <div class="market-search">
+          <label class="categories"><i></i>
+            <select id="typeFilter" aria-label="Категория">
+              <option value="all">Все категории</option><option value="apartment">Квартиры</option><option value="cottage">Коттеджи и гостевые дома</option>
+            </select>
+          </label>
+          <div class="query-line">
+            <i data-icon="search"></i>
+            <input id="query" aria-label="Поиск жилья" placeholder="Я ищу..." type="search" autocomplete="off">
+            <button id="searchBtn">Поиск</button>
+          </div>
+        </div>
+      </div>
+      <div class="finder">
+        <label><i data-icon="pin"></i>
+          <select id="locationFilter" aria-label="Локация"><option value="all">Весь Кыргызстан</option><option>Бишкек</option><option>Иссык-Куль</option></select>
+        </label>
+        <label><i data-icon="calendar"></i><span>Заезд</span><input type="date" required id="searchCheckIn"></label>
+        <label><span>Выезд</span><input type="date" required id="searchCheckOut"></label>
+        <button type="button" onclick="el('resetFiltersBtn').click()">Сбросить</button>
+      </div>
+    </form>
+    <div class="catalog-tools">
+      <div><h2 id="foundCountText">Загружаем объявления…</h2><span id="searchDateLabel"></span></div>
+      <div class="tool-row">
+        <button class="tool" id="mapToggle" aria-pressed="false" onclick="toggleMap()"><i data-icon="pin"></i><span>На карте</span></button>
+        <button class="tool" id="onlySaved" aria-pressed="false"><i data-icon="heart"></i>Избранное</button>
+        <button class="tool" id="noDeposit" aria-pressed="false">Без предоплаты</button>
+        <label class="tool"><i data-icon="sort"></i><select id="sortOrder" aria-label="Сортировка"><option value="">По умолчанию</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option></select></label>
+      </div>
+    </div>
+    <p id="mapIntro"></p>
+    <div id="resultsLayout">
+      <aside id="mapPanel" hidden>
+        <header><b id="mapCount"></b><button type="button" onclick="fitResults()">Показать все точки</button></header>
+        <div id="rentalMap" aria-label="Карта вариантов жилья"></div>
+        <small>Цены за выбранные даты. Число в зелёном круге — количество вариантов. Метки приблизительные.</small>
+      </aside>
+      <div class="stays" id="listingsContainer"></div>
+    </div>
+    <div class="empty-state hidden" id="emptyState">
+      <div class="empty-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <h2>Ничего не найдено</h2>
+      <p>На выбранные даты свободных объектов нет. Выберите другие даты или измените локацию и тип жилья.</p>
+      <button type="button" class="btn btn-green" id="resetFiltersBtn">Сбросить фильтры</button>
+    </div>
+  </main>
+
+  <!-- ==================== GUEST: DETAIL & BOOKING VIEW ==================== -->
+  <section id="guestDetailView" class="container main-section hidden">
+    <div class="detail-top-bar">
+      <nav class="breadcrumbs" id="detailBreadcrumbs"></nav>
+      <button type="button" class="btn-back" id="backToCatalogBtn">← Вернуться к поиску</button>
+    </div>
+
+    <h1 class="h1 detail-title" id="detailTitle"></h1>
+    <div class="detail-location" id="detailLocation"></div>
+
+    <div id="sourceInfo" hidden>
+      <a href="#" id="originalLink" rel="noopener noreferrer" target="_blank"></a>
+      <span id="sourceRate"></span> Тарифы и доступность здесь демонстрационные. Чат и бронь работают только в этом прототипе.
+    </div>
+    <button id="jumpToDates" class="btn btn-green" onclick="document.querySelector('.booking-card').scrollIntoView()">Даты и бронирование ↓</button>
+    <div class="detail-layout">
+      <!-- Left column: HD Gallery + Thumbnails + Amenities + Description -->
+      <div class="detail-left">
+        <div class="gallery-main" id="detailGalleryBox"></div>
+        <div class="gallery-thumbs" id="detailThumbs"></div>
+
+        <div class="detail-block">
+          <h2 class="h2">Характеристики и удобства</h2>
+          <div class="amenities-pills" id="detailAmenities"></div>
+          <p class="detail-desc" id="detailDescription"></p>
+        </div>
+        <section id="locationBox" hidden>
+          <h2 class="h2">Расположение</h2>
+          <p id="mapAddress"></p>
+          <div id="detailMap" aria-label="Местоположение жилья"></div>
+          <p id="accuracy"></p>
+          <a id="osmLink" target="_blank" rel="noopener noreferrer">Открыть в OpenStreetMap ↗</a>
+        </section>
+      </div>
+
+      <!-- Right column: Smart Booking widget -->
+      <aside class="booking-card">
+        <div id="bookingFormState">
+          <div class="booking-card-head">
+            <div class="smart-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2">
+                <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+              </svg>
+              <span>Умное бронирование</span>
+            </div>
+            <span class="status-pill ok" id="availabilityBadge">● Свободно на ваши даты</span>
+          </div>
+
+          <div class="conflict-banner hidden" id="conflictBanner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>Выбранные даты уже заняты. Календарь обновлён.</span>
+          </div>
+
+          <div class="calendar-box">
+            <div class="calendar-header">
+              <button type="button" class="cal-nav" id="guestPrevMonthBtn" aria-label="Предыдущий месяц">‹</button>
+              <span class="cal-month" id="guestCalMonthLabel">…</span>
+              <button type="button" class="cal-nav" id="guestNextMonthBtn" aria-label="Следующий месяц">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div class="calendar-grid" id="guestCalendarGrid"></div>
+            <p class="calendar-hint" id="checkoutHint">День выезда в сумму не входит.</p>
+          </div>
+
+          <div class="price-breakdown" id="priceBreakdownBox"></div>
+
+          <form id="smartBookingForm" class="guest-form" novalidate>
+            <div class="form-section-title">Данные гостя</div>
+
+            <div class="field-group" id="nameFieldGroup">
+              <label for="guestNameInput">Ваше имя</label>
+              <input type="text" id="guestNameInput" maxlength="80" placeholder="Введите имя" autocomplete="name">
+              <span class="field-error hidden" id="nameErrorText">Введите имя</span>
+            </div>
+
+            <div class="field-group" id="phoneFieldGroup">
+              <label for="guestPhoneInput">Телефон</label>
+              <input type="tel" id="guestPhoneInput" maxlength="24" placeholder="+996 XXX XXX XXX" autocomplete="tel">
+              <span class="field-error hidden" id="phoneErrorText">Введите телефон в формате +996 XXX XXX XXX</span>
+            </div>
+
+            <button type="submit" class="btn btn-green btn-full" id="bookSubmitBtn">
+              Забронировать в 1 клик
+            </button>
+            <button type="button" class="btn btn-outline btn-full chat-link" onclick="writeHost(activePropertyId)">Написать хозяину</button>
+            <p class="instant-note">Мгновенное бронирование без звонка. Даты блокируются сразу.</p>
+          </form>
+        </div>
+
+        <!-- Confirmation state -->
+        <div id="bookingSuccessState" class="booking-success hidden">
+          <div class="success-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <h2>Бронь оформлена!</h2>
+          <div id="successStatusBadge" class="status-pill warn">● Ожидает предоплаты</div>
+          <p class="success-sub">Ваша бронь успешно зарегистрирована. Даты заблокированы.</p>
+
+          <div class="success-summary" id="successSummaryBox"></div>
+
+          <div class="success-actions">
+            <button type="button" class="btn btn-outline btn-full" id="successChat">Обсудить бронь в чате</button>
+            <button type="button" class="btn btn-green btn-full" id="successBackBtn">Вернуться к поиску</button>
+            <button type="button" class="btn btn-outline btn-full" id="successToHostBtn">Перейти в кабинет хозяина</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== HOST: DASHBOARD VIEW ==================== -->
+  <section id="hostDashboardView" class="hidden workspace">
+    <aside class="rail">
+      <div class="rail-name"><small>Управление жильём</small><strong>Кабинет хозяина</strong></div>
+      <nav id="pmsNav" aria-label="Управление жильём"></nav>
+      <button id="resetDataBtn" class="btn-reset hidden" type="button"><i data-icon="refresh"></i>Сбросить демо</button>
+    </aside>
+    <main id="pms">
+      <div class="pms-head">
+        <div><div id="pmsDate"></div><h1 id="pmsTitle"></h1></div>
+        <div class="tool-row">
+          <button class="tool" onclick="switchRole('host')" aria-label="Обновить" title="Обновить"><i data-icon="refresh"></i></button>
+          <button class="btn btn-green" onclick="newStay()">＋ Новая бронь</button>
+        </div>
+      </div>
+      <div id="pmsFilters"></div>
+      <div id="pmsBody"></div>
+    </main>
+  </section>
+  <dialog id="editor" aria-labelledby="editorTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="hostLogin">
+    <form method="dialog">
+      <h2 class="h2">Кабинет хозяина</h2>
+      <label for="hostPassword">Пароль хозяина</label>
+      <input id="hostPassword" type="password" autocomplete="current-password" required autofocus>
+      <div>
+        <button class="btn btn-outline" value="cancel" formnovalidate>Отмена</button>
+        <button class="btn btn-green" value="login">Войти</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="messenger" aria-label="Сообщения">
+    <nav class="account-tabs">
+      <button id="myListings" onclick="openSection('home')">Мои объявления</button>
+      <button class="chosen" onclick="chatMode(false)">Сообщения</button>
+      <button onclick="openSection('register')">Брони</button>
+      <button onclick="openSection('calendar')">Календарь</button>
+      <button onclick="openSection('chart')">Аналитика</button>
+      <button class="exit-chat" aria-label="Закрыть" onclick="closeChat()">×</button>
+    </nav>
+    <nav class="chat-tabs">
+      <button id="tabChats" class="chosen" onclick="chatMode(false)">Чаты</button>
+      <button id="tabAlerts" onclick="chatMode(true)">Уведомления</button>
+    </nav>
+    <div id="notices" hidden></div>
+    <div class="chat-layout">
+      <aside class="chats">
+        <div class="chat-head">
+          <select aria-label="Показать чаты" id="chatFilter" onchange="drawThreads()"><option value="all">Все</option><option value="unread">Непрочитанные</option><option value="booked">С бронью</option></select>
+          <select aria-label="Порядок" id="chatSort" onchange="drawThreads()"><option value="date">По дате</option><option value="unread">Сначала непрочитанные</option><option value="name">По объявлению</option></select>
+        </div>
+        <div id="dialogs"></div>
+      </aside>
+      <section class="conversation">
+        <div class="chat-head">
+          <button id="showList" aria-label="Все чаты">‹</button>
+          <i class="avatar"></i>
+          <div class="peer"><strong id="recipient">Сообщения</strong><small id="lastActive"></small></div>
+          <a id="callGuest" title="Позвонить гостю" hidden><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M2 2h6l2 6-3 2q2 5 7 7l2-3 6 2v6C11 22 2 13 2 2Z"/></svg></a>
+          <button title="Назад" onclick="closeChat()" aria-label="Закрыть чат">×</button>
+        </div>
+        <div id="chatListing"></div>
+        <div id="chatHistory" role="log"></div>
+        <div id="chatBottom" hidden>
+          <div id="quickReplies"></div>
+          <form id="composer">
+            <button type="button" id="chatPlus" title="Бронирование" onclick="chatAction()">＋</button>
+            <input id="chatText" aria-label="Сообщение" placeholder="Написать сообщение" maxlength="1500" required autocomplete="off">
+            <button class="btn btn-green" title="Отправить" aria-label="Отправить">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22V3M3 12l9-9 9 9"/></svg>
+            </button>
+          </form>
+          <small>Оплата напрямую хозяину. lalafo не принимает и не проверяет переводы.</small>
+        </div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="chatReserve">
+    <form id="chatBooking">
+      <div class="chat-head"><h2>Забронировать</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Закрыть">×</button></div>
+      <b id="reserveTitle"></b>
+      <div class="stay-dates">
+        <label>Заезд<input type="date" id="arrival" required></label>
+        <label>Выезд<input type="date" id="departure" required></label>
+      </div>
+      <label>Имя<input id="visitor" minlength="2" maxlength="80" required placeholder="Ваше имя"></label>
+      <label>Телефон<input id="contact" type="tel" required maxlength="24" placeholder="+996 XXX XXX XXX"></label>
+      <div id="chatPrice"></div>
+      <small>Предоплату и остаток вы передаёте хозяину напрямую. Условия обсудите в переписке.</small>
+      <button id="reserveNow" class="btn btn-green">Оформить бронь</button>
+    </form>
+  </dialog>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="map.js"></script>
+  <script src="api.js"></script>
+  <script src="catalog.js"></script>
+  <script src="analytics.js"></script>
+  <script src="pms.js"></script>
+  <script src="script.js"></script>
+  <script src="market.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>
